@@ -151,5 +151,6 @@ footer { padding: 2.5rem 0; font-size: .85rem; text-align: center; }
     article:not(#home) { scroll-margin-top: 1rem; }
     .member { margin: 1rem 0 0; }
     .welcome section { min-height: 0; background: none; }
+    .welcome section:first-child { padding-bottom: .9rem; }
     .welcome section:nth-child(2) { border-width: 1px 0; }
 }
