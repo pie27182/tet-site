@@ -26,45 +26,15 @@ server writes them, see [tet-gate].
 
 ## Put it on the web
 
-It is a folder of files. Any web server can show it, at the root of an address or in a folder below.
+**With the game server:** nothing to do. [tet-pcbang](https://github.com/pie27182/tet-pcbang) brings this site along and
+serves it at `https://example.org/site/`, beside the game at `https://example.org/`. Its update brings a new version.
 
-    git clone https://github.com/pie27182/tet-site /srv/tet-site
-    nano /srv/tet-site/servers.txt          your servers, an address in each line
+**Anywhere else:** it is a folder of files, and any web server or hosting can show it, at the root of an address or in a
+folder below. On GitHub it is Settings → Pages → Deploy from a branch → `main`, `/ (root)`. To see it on your own
+computer: `python3 -m http.server`, then http://localhost:8000.
 
-With [Caddy](https://caddyserver.com), which gets the certificate by itself, `/etc/caddy/Caddyfile` is
-
-    example.org {
-        root * /srv/tet-site
-        file_server
-    }
-
-and `systemctl reload caddy` starts it. With nginx it is a file in `/etc/nginx/conf.d/`, and `certbot --nginx` adds the
-certificate:
-
-    server {
-        listen 80;
-        server_name example.org;
-        root /srv/tet-site;
-        charset utf-8;
-    }
-
-Hosting that takes only files gets `index.html`, `style.css`, `servers.txt`, the `.js` and the `.svg`. On GitHub it
-is Settings → Pages → Deploy from a branch → `main`, `/ (root)`. To see it on your own computer:
-`python3 -m http.server`, then http://localhost:8000.
-
-`git pull` brings a new version. A site with `https` can only ask servers with `https`.
-
-## On the same computer as the game server
-
-They do not disturb each other, and one name is enough: the site has the ports 80 and 443, the
-[server](https://github.com/pie27182/tet-pcbang) has 8080 for browsers, 10455 and 15000 to 15010. All of them have to be
-open to the outside. With nginx and certbot as above, both use the same certificate:
-
-    cd tet-pcbang && ./pcbang run --tls-cert /etc/letsencrypt/live/example.org/fullchain.pem \
-                                  --tls-key /etc/letsencrypt/live/example.org/privkey.pem
-
-The line in `servers.txt` is then `https://example.org:8080`. The server has to be allowed to read the two files, and
-reads them when it starts: start it again when certbot has renewed them.
+`servers.txt` has the servers that it asks, an address in each line, as players open the game: `https://example.org`. A
+site with `https` can only ask servers with `https`.
 
 The page asks the first server that is there, which has the records of all. So it says the same whichever answers, and
 there can be as many copies of this site as one likes. A login is good for one server, for a week: if that one is gone,
