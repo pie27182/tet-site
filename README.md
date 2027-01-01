@@ -34,8 +34,19 @@ Hosting that takes only files gets `index.html`, `style.css`, `site.js`, `server
 is Settings → Pages → Deploy from a branch → `main`, `/ (root)`. To see it on your own computer:
 `python3 -m http.server`, then http://localhost:8000.
 
-`git pull` brings a new version. A site with `https` can only ask servers with `https`. The site and a game server may
-be on one computer if each has its own name or port.
+`git pull` brings a new version. A site with `https` can only ask servers with `https`.
+
+## On the same computer as the game server
+
+They do not disturb each other, and one name is enough: the site has the ports 80 and 443, the
+[server](https://github.com/pie27182/tet-pcbang) has 8080 for browsers, 10455 and 15000 to 15010. All of them have to be
+open to the outside. With nginx and certbot as above, both use the same certificate:
+
+    cd tet-pcbang && ./pcbang run --tls-cert /etc/letsencrypt/live/example.org/fullchain.pem \
+                                  --tls-key /etc/letsencrypt/live/example.org/privkey.pem
+
+The line in `servers.txt` is then `https://example.org:8080`. The server has to be allowed to read the two files, and
+reads them when it starts: start it again when certbot has renewed them.
 
 The page asks the first server that is there for `/ranks.json`, which [tet-gate] makes of the records that all servers
 have. So it says the same whichever answers, and there can be as many copies of this site as one likes.
