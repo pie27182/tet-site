@@ -16,7 +16,7 @@ Plain HTML, CSS and JavaScript, nothing to build. Every page is a file of its ow
 | `frame.js`, `style.css` | what is around every page: the menu, the login, the channels; the look |
 | `home.js`, `boards.js`, `poll.js`, `event.js`, `shop.js`, `ranks.js`, `school.js` | the pages that ask a server |
 | `multi.js`, `exgrade.js` | the pictures and the table of two pages of the guide |
-| `myinfo.js`, `rankinschool.js` | the two small windows: of a player, of a school |
+| `windows.js` | the small windows: a player's, a school's; whoever's name is pressed, its window opens |
 | `page.js`, `lists.js` | tables, tabs, paging; what the rankings are made of |
 | `stack.js` | the pieces below the menu, which fall on the first page as they did in the original's |
 | `pictures.js`, `words.js` | the pictures; the game's Korean words in English |
@@ -25,6 +25,10 @@ Plain HTML, CSS and JavaScript, nothing to build. Every page is a file of its ow
 
 **To add a page,** copy one, give its `<main>` the name of the file as `id`, and write it into `MENU` in `frame.js`. News and
 polls need no change here: the operator of a server writes them, see [tet-gate].
+
+**One look for each thing,** so that nobody has to learn a page: `button()` in `page.js` makes every button, green (`button green`) if
+it does what its place is for, else plain; `choices()` makes what is chosen from, as tetriminos (`tabs`) for the parts of a
+page and small ones for a list; `opened()` in `windows.js` makes every window. A new page needs no button or field of its own in `style.css`.
 
     node --test                     Node 22, no packages
 

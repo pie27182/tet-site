@@ -15,12 +15,13 @@ export function make(kind, values = {}, ...inside) {
 }
 
 export const link = (text, href, values = {}) => make("a", { href, ...values }, text);
-export const button = (text, onclick, values = {}) => make("button", { type: "button", textContent: text, onclick, ...values });
+/** Every button looks the same; the one that does what its place is for is green: the class is "button green". */
+export const button = (text, onclick, values = {}) => make("button", { type: "button", className: "button", textContent: text, onclick, ...values });
 export const note = (text) => make("p", { className: "note", textContent: text });
 
 /** Buttons, of which one is pressed. */
 export function choices(names, choose, pressed = 0, className = "choices") {
-    const nav = make("nav", { className }, names.map((name, at) => button(name, () => press(at))));
+    const nav = make("nav", { className }, names.map((name, at) => button(name, () => press(at), { className: "" })));
     const mark = (at) => [...nav.children].forEach((each, its) => each.setAttribute("aria-pressed", its === at));
     const press = (at) => (mark(at), choose(at));
     mark(pressed);
@@ -36,7 +37,7 @@ export function table(heads, rows, nothing = "There is nothing yet.") {
 /** First, Prev 10, 11 | 12 | 13, Next 10, Last: those that lead to another page. */
 export function paging(pages, page, go) {
     if (pages < 2) return "";
-    const first = page - (page - 1) % 10, to = (text, at) => button(text, () => go(at));
+    const first = page - (page - 1) % 10, to = (text, at) => button(text, () => go(at), { className: "" });
     return make("nav", { className: "paging" }, first > 1 ? [to("« First", 1), to("‹ Prev 10", first - 1)] : [],
         Array.from({ length: Math.min(10, pages - first + 1) }, (_, at) => at + first).map((at) =>
             button(at, () => go(at), { className: "number", ariaCurrent: at === page ? "page" : null })),
@@ -55,12 +56,6 @@ export const trying = (element, work) => async (event) => {
     }
 };
 
-/** A small window, as the original had for a player and for a school. */
-export function popup(event) {
-    event.preventDefault();
-    open(event.currentTarget.href, "_blank", "popup,width=620,height=640");
-}
-export const player = (name) => link(name, `myinfo.html?name=${encodeURIComponent(name)}`, { onclick: popup });
 export const grade = (name) => make("span", { className: "grade" }, medal(name), GRADES[gradeAt(name)][1]);
 
 export const number = (value, digits = 0) => value.toLocaleString("en", { maximumFractionDigits: digits });
@@ -76,6 +71,11 @@ export function calendar(text) {
 }
 /** 2027-01: January */
 export const month = (text) => new Date(`${text}-15`).toLocaleDateString("en", { month: "long" });
+/** The months to choose from, the newest first. */
+export function periods(months, show) {
+    const field = make("select", { ariaLabel: "Period", onchange: () => show(field.value) }, months.map((value) => make("option", { value }, `${month(value)} ${value.slice(0, 4)}`)));
+    return make("p", { className: "period" }, make("b", {}, "Period"), field);
+}
 export const KINDS = { high: "High School", middle: "Middle School", elementary: "Elementary School", university: "University" };
 export const MODES = { marathon: "Marathon", forty: "40 Lines", ultra: "Ultra" };
 

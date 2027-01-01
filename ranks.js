@@ -1,10 +1,11 @@
 // The ranking pages of players: multi, single and unusual.
 
-import { $, MODES, asked, choices, grade, make, note, number, player, rate, time } from "./page.js";
+import { $, MODES, asked, choices, grade, make, note, number, rate, time } from "./page.js";
 import "./frame.js";
 import { own, podium, ranked } from "./lists.js";
 import { medal } from "./pictures.js";
 import { site } from "./server.js";
+import { player } from "./windows.js";
 
 const { server, ranks, me } = await site, main = $("main"), place = make("div");
 const known = new Map(ranks.rating.map((one) => [one.name, one]));
@@ -47,11 +48,10 @@ const pages = {
         const figures = { attack: ["Attack Speed", "Attack speed"], speed: ["Average Speed", "Average speed"], wins: ["Wins", "Wins"] };
         const names = Object.keys(figures), groups = ["Novice–Expert", "Hero–Titan", "Overlord–Almighty"];
         function show(at, group = 0) {
-            place.replaceChildren(choices(Object.values(figures).map(([name]) => name), (to) => show(to, group), at, "tabs"),
-                ...ranked(["Nickname", "Grade", figures[names[at]][1]], ranks.figures[names[at]][group].map(([name, value]) => ({ name, value })),
-                    (one) => [player(one.name), grade(facts(one).grade), number(one.value, 1)], "Nickname", choices(groups, (to) => show(at, to), group)));
+            place.replaceChildren(...ranked(["Nickname", "Grade", figures[names[at]][1]], ranks.figures[names[at]][group].map(([name, value]) => ({ name, value })),
+                (one) => [player(one.name), grade(facts(one).grade), number(one.value, 1)], "Nickname", choices(groups, (to) => show(at, to), group)));
         }
-        main.append(place);
+        main.append(choices(Object.values(figures).map(([name]) => name), (at) => show(at), 0, "tabs"), place);
         show(0);
     },
 };

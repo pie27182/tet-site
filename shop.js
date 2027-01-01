@@ -1,10 +1,10 @@
 // The item shop. The codes and the prices are those of tet-naegong's goods.txt.
 
-import { $, button, choices, date, link, make, number, trying } from "./page.js";
+import { $, button, choices, make, number, trying } from "./page.js";
 import { logIn } from "./frame.js";
 import { thing } from "./pictures.js";
 import { site } from "./server.js";
-import { itemName } from "./words.js";
+import { opened } from "./windows.js";
 
 /** Name, code, what each period costs, what it does. H hours, D days, C uses. */
 const GOODS = {
@@ -41,34 +41,28 @@ export const shelf = (many) => make("ul", { className: "shelf" }, GOODS["Item Sh
 
 /** Asks what is to be bought, and for whom, and buys it. With a nickname it is a gift. */
 function order([name, group, prices, words], server, me) {
-    const box = make("dialog", { className: "order", onclose: () => box.remove() }), choice = make("select", { name: "period", ariaLabel: "Period" },
+    const choice = make("select", { name: "period", ariaLabel: "Period" },
         Object.entries(prices).map(([code, each]) => make("option", { value: code }, `${period(code)} - ${number(each)} TP`)));
     const to = make("input", { name: "to", placeholder: "Friend's nickname, for a gift", ariaLabel: "Friend's nickname, for a gift", oninput: () => said.disabled = said.hidden = !to.value });
     const said = make("input", { name: "message", placeholder: "Message", ariaLabel: "Message", maxLength: 60, disabled: true, hidden: true });
     const given = !group.startsWith("PM") && group.includes("HT");
-    const form = make("form", {}, make("h2", {}, "Buy"), thing(group), make("div", {}, make("b", {}, name), make("p", {}, words), choice,
+    const form = make("form", { className: "order" }, thing(group), make("div", {}, make("b", {}, name), make("p", {}, words), choice,
         given ? [to, said] : null,
         make("p", {}, `My TP: ${number(me.tp)}`)),
-        make("footer", {}, button("Buy", null, { type: "submit", className: "green" }), button("Cancel", () => box.close())));
+        make("p", { className: "buttons" }, button("Buy", null, { type: "submit", className: "button green" }), button("Cancel", () => form.closest("dialog").close())));
     form.onsubmit = trying(form, async () => {
         const { period: its, ...gift } = Object.fromEntries(new FormData(form));
         await server.ask(gift.to ? "gift" : "buy", { code: group + its, ...gift.to ? gift : {} });
         location.reload();
     });
-    box.append(form);
-    document.body.append(box);
-    box.showModal();
+    opened("Buy", form, false);
 }
 
 async function start(main) {
     const { server, me } = await site, names = Object.keys(GOODS), list = make("ul", { className: "goods" });
-    const mine = me && (me.items.length ? make("ul", { className: "things" }, me.items.slice(0, 6).map((item) =>
-        make("li", {}, item.code ? thing(item.code) : null, itemName(item.name), make("small", {}, item.until ? `~ ${date(item.until)}` : "No limit"))))
-        : make("p", {}, "You have no items in use."));
     const show = (at) => list.replaceChildren(...GOODS[names[at]].map((good) => make("li", {}, thing(good[1]), make("b", {}, good[0]), price(good[2]),
-        make("span", {}, button("Buy", () => me ? order(good, server, me) : logIn())), make("p", {}, good[3]))));
-    main.append(make("section", { className: "own" }, make("h2", {}, "My Items in Use", me ? make("small", {}, `My TP: ${number(me.tp)}`) : ""),
-        me ? mine : make("p", {}, "Log in to see your items.")), make("div", { className: "over" }, choices(names, show, 1)), list);
+        make("p", {}, good[3]), button("Buy", () => me ? order(good, server, me) : logIn(), { className: "button green" }))));
+    main.append(choices(names, show, 1, "tabs"), list);
     show(1);
 }
 if ($("main#goods")) start($("main"));

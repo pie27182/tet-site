@@ -1,35 +1,36 @@
 // What is around every page: the menu, the red band with the login and the channels, the yellow column, the footer.
 
-import { $, button, calendar, grade, link, make, month, number, popup, trying } from "./page.js";
+import { $, button, grade, link, make, number, trying } from "./page.js";
 import { picture } from "./pictures.js";
 import { falling, sides } from "./stack.js";
 import { site } from "./server.js";
+import { player } from "./windows.js";
 import { GRADES } from "./words.js";
 
-/** The menu: of each page its name, what the original wrote beside it, and its tabs. */
+/** The menu: of each page its name and its tabs. */
 const MENU = {
-    "TETRIS ZONE": [["Notice", "", { notice: "" }], ["Event", "", { event: "" }],
-                    ["Community", "", { freeboard: "Free Board", best: "Best", friend: "Find Friends" }], ["Poll", "", { poll: "" }]],
-    "GAME GUIDE": [["Controls", "GAME CONTROL", { control: "" }], ["Game Mode", "", { multi: "Multi Mode", single: "Single Mode" }],
-                   ["Rating & Grade", "", { exgrade: "" }]],
-    "RANKING": [["School Battle", "SCHOOL RANKING", { schoolrank: "This Month", honor: "Hall of Fame", register: "My School", intro: "About" }],
-                ["Game Ranking", "", { multirank: "Multi Ranking", singlerank: "Single Ranking" }],
-                ["Unusual Ranking", "", { unusual: "" }]],
-    "ITEM SHOP": [["Item Shop", "", { goods: "" }]],
-    "HELP DESK": [["FAQ", "", { faq: "" }]],
+    "TETRIS ZONE": [["Notice", { notice: "" }], ["Event", { event: "" }],
+                    ["Community", { freeboard: "Free Board", best: "Best", friend: "Find Friends" }], ["Poll", { poll: "" }]],
+    "GAME GUIDE": [["Controls", { control: "" }], ["Game Mode", { multi: "Multi Mode", single: "Single Mode" }],
+                   ["Rating & Grade", { exgrade: "" }]],
+    "RANKING": [["School Battle", { schoolrank: "This Month", honor: "Hall of Fame", register: "My School", intro: "About" }],
+                ["Game Ranking", { multirank: "Multi Ranking", singlerank: "Single Ranking" }],
+                ["Unusual Ranking", { unusual: "" }]],
+    "ITEM SHOP": [["Item Shop", { goods: "" }]],
+    "HELP DESK": [["FAQ", { faq: "" }]],
 };
 const main = $("main"), here = main.id;
-const [section, page] = Object.entries(MENU).flatMap(([name, pages]) => pages.filter((each) => here in each[2]).map((each) => [name, each]))[0]
-    ?? (here === "download" ? ["GAME GUIDE", ["Download", "", { download: "" }]] : []);     // to which every page has its own button
-const first = (tabs) => `${Object.keys(tabs)[0]}.html`;
+const [section, page] = Object.entries(MENU).flatMap(([name, pages]) => pages.filter((each) => here in each[1]).map((each) => [name, each]))[0]
+    ?? (here === "download" ? ["GAME GUIDE", ["Download", { download: "" }]] : []);     // to which every page has its own button
+const first = ([, tabs]) => `${Object.keys(tabs)[0]}.html`;
 const items = (pages) => make("ul", {}, pages.map((each) =>
-    make("li", {}, link(each[0], first(each[2]), { ariaCurrent: each === page ? "page" : null }))));
+    make("li", {}, link(each[0], first(each), { ariaCurrent: each === page ? "page" : null }))));
 
 /** Only the headings are there at first; each opens its pages below it, under the mouse or when it is pressed. */
 function menu() {
     const headings = Object.entries(MENU).map(([name, pages]) => {
         const item = make("li", { className: name === section ? "here" : "" },
-            pages.length > 1 ? button(name, (event) => open(item, event.pointerType === "mouse"), { ariaExpanded: "false" }) : link(name, first(pages[0][2])),
+            pages.length > 1 ? button(name, (event) => open(item, event.pointerType === "mouse"), { className: "", ariaExpanded: "false" }) : link(name, first(pages[0])),
             pages.length > 1 ? items(pages) : null);
         item.onpointerenter = (event) => event.pointerType === "mouse" && open(item, true);
         return item;
@@ -62,7 +63,7 @@ function login() {
     const character = make("p", { className: "gender" }, gender("M", "Male"), gender("F", "Female"));
     const own = [field("ID", "name", "text", { autocomplete: "username", pattern: "[a-z0-9_]{3,12}", title: "3 to 12 small letters, digits or _" }),
         field("PW", "password", "password", { autocomplete: "current-password", minLength: 8, maxLength: 128 })];
-    const form = make("form", {}, own, button("LOGIN", null, { type: "submit", className: "enter pictured" }));
+    const form = make("form", {}, own, button("LOGIN", null, { type: "submit", className: "button green enter" }));
     own.forEach((each) => each.oninput = () => (nickname.remove(), character.remove()));        // another ID, which may be there
     form.onsubmit = trying(form, async () => {
         const { server } = await site;
@@ -88,28 +89,18 @@ export function logIn() {
     field.focus({ preventScroll: true });
 }
 
-/** A month with the days on which there was a game. */
-export function days({ month: its, days: there }) {
-    const [before, length] = calendar(its), list = make("ol", { className: "calendar" }, [..."SMTWTFS"].map((day) => make("li", { className: "head" }, day)),
-        Array.from({ length }, (_, at) => make("li", { className: there.includes(at + 1) ? "there" : "" }, `${at + 1}`)));
-    list.children[7].style.gridColumnStart = before + 1;
-    return list;
-}
-
 function member(me, server) {
     const info = (words, value) => make("p", {}, words, make("b", {}, value));
-    return [make("p", { className: "name" }, me.name),
-        button("Log out", async () => {
-            await server.ask("log out").catch(() => {});
-            server.keep("");
-            location.reload();
-        }, { className: "out" }),
-        make("p", { className: "buttons" }, link("My info", "myinfo.html", { onclick: popup })),
+    const out = button("Log out", async () => {
+        await server.ask("log out").catch(() => {});
+        server.keep("");
+        location.reload();
+    }), mine = player(me.name, "My info");
+    mine.className = "button";
+    return [info("", me.name), make("p", { className: "buttons" }, mine, out),
         make("p", {}, grade(me.grade), " ", make("b", {}, number(me.rating))),
         info("Record ", `${number(me.wins)}W ${number(me.losses)}L`),
-        make("p", { className: "school" }, "My school ", make("b", {}, me.school.name || "–")),
-        make("details", { className: "present" },
-            make("summary", {}, `Attendance (${month(me.attendance.month)}): ${me.attendance.days.length}`), days(me.attendance))];
+        info("School ", me.school.name || "–"), info("Attendance ", number(me.attendance.days.length))];
 }
 
 const AREAS = [["Amateur", "Novice–Expert"], ["Pro", "Hero–Titan"], ["Top 1%", "Overlord–Almighty"]];
@@ -125,7 +116,7 @@ function band() {
             make("span", {}, make("b", {}, name), ` ${grades}`))),
         make("h3", {}, "All grades area"), list);
     return [make("div", { className: "band" }, make("div", { className: "inside" }, member, channels,
-        make("a", { className: "promo", href: "download.html" }, picture("site/season2", "", "TETRIS SEASON 2"), make("b", {}, "for Windows"), make("span", {}, "Download")))), member, list];
+        make("a", { className: "promo", href: "download.html" }, picture("site/season2", "", "TETRIS SEASON 2"), make("b", {}, "for Windows"), make("span", { className: "button green" }, "Download")))), member, list];
 }
 
 const [red, box, list] = band();
@@ -133,12 +124,12 @@ document.body.prepend(menu(), red);
 main.after(make("footer", {}, make("p", {}, "Tetris ® & © 1985~2008 Tetris Holding, LLC. Game Design by Alexey Pajitnov. Logo Design by Roger Dean."),
     make("p", {}, "Made by players. Not connected with NHN, Hangame or The Tetris Company.")));
 if (here !== "home") {
-    const [name, caption, tabs] = page, names = Object.entries(tabs);
+    const [name, tabs] = page, names = Object.entries(tabs);
     const columns = make("div", { className: "columns inside" });
     main.before(columns);
     columns.append(
         make("aside", {}, make("h2", {}, section), MENU[section].length > 1 ? items(MENU[section]) : ""), main);
-    main.prepend(make("h1", {}, name, make("small", {}, caption)),
+    main.prepend(make("h1", {}, name),
         names.length > 1 ? make("nav", { className: "tabs" }, names.map(([file, text]) =>
             link(text, `${file}.html`, { ariaCurrent: file === here ? "page" : null }))) : "");
 }
@@ -155,7 +146,7 @@ site.then(({ server, ranks, me }) => {
     if (me) {
         box.replaceChildren(...member(me, server));
         const start = make("div", { className: "start" });
-        start.append(button("PLAY", trying(start, play)));
+        start.append(button("PLAY", trying(start, play), { className: "" }));
         $(".channels > p").replaceWith(make("p", {}, "Choose a channel and press PLAY."), start);
         $(".steps .reached")?.style.setProperty("--steps", 1 + STEPS.findLastIndex(([, least]) => least <= me.rating));
     }

@@ -24,7 +24,7 @@ export function ranked(heads, all, cells, search, left = "") {
         list.classList.toggle("best", page === 1 && !wanted);
         place.replaceChildren(list, paging(Math.max(Math.ceil(found.length / ROWS), 1), page, show));
     }
-    const form = make("form", { className: "search" }, make("label", {}, search, field), button("Search", null, { type: "submit" }));
+    const form = make("form", { className: "search" }, make("label", {}, search, field), button("Search", null, { type: "submit", className: "button green" }));
     form.onsubmit = (event) => (event.preventDefault(), show(1));
     show(1);
     return [make("div", { className: "over" }, left, form), place];
