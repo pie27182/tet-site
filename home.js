@@ -1,6 +1,6 @@
 // The first page: the shop or the family, and the cards below.
 
-import { $, KINDS, MODES, choices, date, grade, line, link, make, number, rate, schoolsOf, table } from "./page.js";
+import { $, KINDS, MODES, choices, date, grade, line, link, make, number, rate, schoolsOf } from "./page.js";
 import "./frame.js";
 import { shelf } from "./shop.js";
 import { question } from "./poll.js";
@@ -23,30 +23,26 @@ function graph(family) {
     return [box];
 }
 
+/** The friends, five in sight. */
 function cards(family, me, ranks) {
-    const records = new Map(ranks.rating.map((one) => [one.name, one])), FIRST = 5;
-    const record = (one) => records.has(one.name) ? [records.get(one.name).wins, records.get(one.name).losses] : [0, 0];
-    const shown = family.slice(0, FIRST), all = make("details", { className: "hidden-list" }, make("summary", {}, `Family list (${family.length})`),
-        table(["Nickname", "Grade", "Rating", "Record", "Rate", "Speed", "Attendance"], family.map((one) =>
-            [player(one.name), grade(one.grade), number(one.rating), record(one).join(" : "), rate(...record(one)), number(one.speed, 1), one.days])));
-    return [make("ul", { className: "family" }, shown.map((one) => make("li", { className: one.name === me.name ? "me" : "" }, player(one.name),
-        one.online ? make("em", {}, "online") : null, grade(one.grade), make("span", {}, "Rating ", number(one.rating)),
-        make("span", {}, `${record(one)[0]}W ${record(one)[1]}L (${rate(...record(one))})`))),
-        Array.from({ length: FIRST - shown.length }, () => make("li", { className: "none" }, "Add friends\nin the game."))), all];
+    const records = new Map(ranks.rating.map((one) => [one.name, one]));
+    return [make("ul", { className: "family" }, family.map((one) => {
+        const { wins, losses } = records.get(one.name) ?? { wins: 0, losses: 0 };
+        return make("li", { className: one.name === me.name ? "me" : "" }, player(one.name), one.online ? make("em", {}, "online") : null, grade(one.grade),
+            make("span", {}, "Rating ", number(one.rating)), make("span", {}, `${wins}W ${losses}L (${rate(wins, losses)})`));
+    }), family.length < 5 ? make("li", { className: "none" }, "Add friends\nin the game.") : null)];
 }
 
+/** What is in the shop, or the friends of who is logged in. */
 function blue(me, ranks) {
-    const place = make("div", { className: "content" });
-    const views = { "Game Items": () => [shelf(5)], "Family List": () => cards(me.family, me, ranks), "Graph & Ranking": () => graph(me.family) };
-    const show = (name) => place.replaceChildren(...views[name]());
+    const place = make("div");
     if (!me) {
-        show("Game Items");
-        return [make("div", { className: "welcome" }, make("h2", { className: "pictured" }, "Welcome to TETRIS!"),
-            make("p", {}, "Think it over in a moment,\nand decide: Tetris is good\nfor your brain!")), place];
+        place.append(shelf(5));
+        return [make("div", { className: "welcome" }, title("Welcome to TETRIS!"), make("p", {}, "Think it over in a moment,\nand decide: Tetris is good\nfor your brain!")), place];
     }
-    const names = Object.keys(views), menu = choices(names, (at) => show(names[at]), 1, "views");
-    show(names[1]);
-    return [menu, place];
+    const show = (at) => place.replaceChildren(...at ? graph(me.family) : cards(me.family, me, ranks));
+    show(0);
+    return [make("div", { className: "friends" }, make("h2", {}, "Family"), choices(["Friends", "Graph"], show)), place];
 }
 
 const card = (name, ...inside) => make("section", { className: name }, ...inside);

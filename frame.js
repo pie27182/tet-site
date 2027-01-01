@@ -7,17 +7,16 @@ import { site } from "./server.js";
 import { player } from "./windows.js";
 import { GRADES } from "./words.js";
 
-/** The menu: of each page its name and its tabs. */
+/** The menu: in each part its pages, and of each page its name and its tabs. The yellow column has the pages of a part. */
 const MENU = {
-    "TETRIS ZONE": [["Notice", { notice: "" }], ["Event", { event: "" }],
-                    ["Community", { freeboard: "Free Board", best: "Best", friend: "Find Friends" }], ["Poll", { poll: "" }]],
-    "GAME GUIDE": [["Controls", { control: "" }], ["Game Mode", { multi: "Multi Mode", single: "Single Mode" }],
-                   ["Rating & Grade", { exgrade: "" }]],
+    "COMMUNITY": [["Notice", { notice: "" }], ["Event", { event: "" }],
+                  ["Board", { freeboard: "Free Board", best: "Best", friend: "Find Friends" }], ["Poll", { poll: "" }]],
     "RANKING": [["School Battle", { schoolrank: "This Month", honor: "Hall of Fame", register: "My School", intro: "About" }],
                 ["Game Ranking", { multirank: "Multi Ranking", singlerank: "Single Ranking" }],
                 ["Unusual Ranking", { unusual: "" }]],
     "ITEM SHOP": [["Item Shop", { goods: "" }]],
-    "HELP DESK": [["FAQ", { faq: "" }]],
+    "GAME GUIDE": [["Controls", { control: "" }], ["Game Mode", { multi: "Multi Mode", single: "Single Mode" }],
+                   ["Rating & Grade", { exgrade: "" }], ["FAQ", { faq: "" }]],
 };
 const main = $("main"), here = main.id;
 const [section, page] = Object.entries(MENU).flatMap(([name, pages]) => pages.filter((each) => here in each[1]).map((each) => [name, each]))[0]
@@ -26,26 +25,10 @@ const first = ([, tabs]) => `${Object.keys(tabs)[0]}.html`;
 const items = (pages) => make("ul", {}, pages.map((each) =>
     make("li", {}, link(each[0], first(each), { ariaCurrent: each === page ? "page" : null }))));
 
-/** Only the headings are there at first; each opens its pages below it, under the mouse or when it is pressed. */
-function menu() {
-    const headings = Object.entries(MENU).map(([name, pages]) => {
-        const item = make("li", { className: name === section ? "here" : "" },
-            pages.length > 1 ? button(name, (event) => open(item, event.pointerType === "mouse"), { className: "", ariaExpanded: "false" }) : link(name, first(pages[0])),
-            pages.length > 1 ? items(pages) : null);
-        item.onpointerenter = (event) => event.pointerType === "mouse" && open(item, true);
-        return item;
-    });
-    const open = (item, stays) => headings.forEach((each) => {
-        const opened = each === item && (stays || !each.classList.contains("open"));
-        each.classList.toggle("open", opened);
-        $("button", each)?.setAttribute("aria-expanded", opened);
-    });
-    addEventListener("keydown", (event) => event.key === "Escape" && open());
-    addEventListener("click", (event) => event.target.closest("header") || open());
-    return make("header", {}, make("div", { className: "inside" },
-        make("a", { className: "logo", href: "index.html", ariaLabel: "Tetris" }, picture("logo", "", "TETRIS")),
-        make("nav", { onpointerleave: (event) => event.pointerType === "mouse" && open() }, make("ul", {}, headings)), here === "home" ? falling() : sides()));
-}
+const menu = () => make("header", {}, make("div", { className: "inside" },
+    make("a", { className: "logo", href: "index.html", ariaLabel: "Tetris" }, picture("logo", "", "TETRIS")),
+    make("nav", {}, Object.entries(MENU).map(([name, pages]) => link(name, first(pages[0]), { className: name === section ? "here" : "" }))),
+    here === "home" ? falling() : sides()));
 
 /** Into the game, for who has logged in. */
 let channel = 0;        // the one chosen, 0 for any

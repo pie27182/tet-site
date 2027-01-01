@@ -25,12 +25,13 @@ const ranking = (rank) => rank ? `No. ${number(rank)}` : "–";
 const best = (mode, value) => !value ? "–" : mode === "forty" ? time(value) : number(value);
 
 function basic(one, me) {
-    const own = one.name === me.name, graph = me.family.find((each) => each.name === one.name)?.graph?.filter((value) => value != null) ?? [];
+    const own = one.name === me.name, friend = me.family.find((each) => each.name === one.name), graph = friend?.graph?.filter((value) => value != null) ?? [];
     const drawn = make("div", { className: "line" });
     drawn.innerHTML = `<svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Rating of the last two weeks"><polyline points="${
         line(graph, [Math.min(...graph), Math.max(...graph)])}"/></svg>`;
     const record = facts("Record", ["Record", `${number(one.wins)}W ${number(one.losses)}L (${rate(one.wins, one.losses)})`], ["Rating", number(one.rating)],
-        ...own ? [["Average speed", number(me.speed, 1)], ["Attack speed", number(me.attack, 1)], ["Best combo", me.combo]] : []);
+        ...friend ? [["Average speed", number(friend.speed, 1)], ["Attendance", friend.days]] : [],
+        ...own ? [["Attack speed", number(me.attack, 1)], ["Best combo", me.combo]] : []);
     const its = facts("Grade", ["Current grade", GRADES[gradeAt(one.grade)][1]], ["Best grade", GRADES[gradeAt(one.best)][1]]);
     $("h2", its).after(medal(one.grade, true));
     if (graph.length > 1) record.append(drawn);
