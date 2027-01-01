@@ -5,7 +5,7 @@ rankings, the school battle, the boards, the poll, the item shop and the guide. 
 a family, attendance, a school and things.
 
 **Here:** pages, and drawings of what belonged to the original site and not to the game. **Not here:** the game itself ([tet-web]); pictures of the
-game, as medals, cups, blocks and things of the shop: [tet-art] makes them of the copy that a server's owner has, and the
+game, as medals, blocks and things of the shop: [tet-art] makes them of the copy that a server's owner has, and the
 pages show them from that server; data: all that the pages show of players, schools and boards they ask of a server
 ([tet-gate], `site.py`); pages that the original did not have.
 

@@ -8,7 +8,7 @@ import { site } from "./server.js";
 
 const { server, ranks, me } = await site, main = $("main"), place = make("div");
 const names = { ...KINDS, all: "All" }, kinds = Object.keys(names);
-const best = (schools) => podium(schools.slice(0, 3).map((one, at) => [cup(at + 1, one.kind), one.name, `School rating: ${number(one.points, 2)}`, `Members: ${one.members}`]));
+const best = (schools) => podium(schools.slice(0, 3).map((one, at) => [cup(at + 1), one.name, `School rating: ${number(one.points, 2)}`, `Members: ${one.members}`]));
 const inside = (one) => make("a", { className: "view", href: `rankinschool.html?${new URLSearchParams({ kind: one.kind, name: one.name })}`, onclick: popup }, "View ranking");
 
 const pages = {

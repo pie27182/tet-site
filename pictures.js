@@ -42,17 +42,27 @@ const DOTS = {
             ".........####w####.........", ".........####w####.........", "wwwwwwwww####w####.........", "##################.........",
             "###www############ooooooooo", "#####w###############www###", "###www#################w###", "###w##################ww###",
             "###www#################w###", "#####################www###"],
-    cup: ["..############..", "################", "#.#####yy#####.#", "#.####yyy#####.#", "#.#####yy#####.#", ".######yy######.", "..#####yy#####..",
-          "...####yy####...", "....########....", ".....######.....", "......####......", ".......##.......", ".......##.......", "......####......",
+    cup: ["..############..", "################", "#.############.#", "#.############.#", "#.############.#", ".##############.", "..############..",
+          "...##########...", "....########....", ".....######.....", "......####......", ".......##.......", ".......##.......", "......####......",
           "..############.."],
     mvp: [".........#.........", ".........#.........", "........###........", "........###........", ".......#####.......", ".......#####.......",
           "###################", ".#################.", "..###############..", "...#############...", ".....#########.....", ".....#########.....",
           ".....#########.....", "....#####.#####....", "....####...####....", "...####.....####...", "...##.........##...", "...#...........#..."],
 };
+const COLOURS = { y: "#ffe600", w: "#8fe3f2", o: "#d29a6c" };
 export const dots = (name, className = "") => {
     const rows = DOTS[name];
-    return draw(`0 0 ${rows[0].length} ${rows.length}`, squares(rows, { y: "#ffe600", w: "#8fe3f2", o: "#d29a6c" }), `dots ${className}`);
+    return draw(`0 0 ${rows[0].length} ${rows.length}`, squares(rows, COLOURS), `dots ${className}`);
 };
+
+/** The cup of the first, second or third school, with its number. */
+const NUMBERS = [[".yy", "yyy", ".yy", ".yy", ".yy", ".yy"], ["wwwwww", "....ww", "wwwwww", "ww....", "ww....", "wwwwww"],
+                 ["oooooo", "....oo", "oooooo", "....oo", "....oo", "oooooo"]];
+export function cup(place) {
+    const number = NUMBERS[place - 1], left = place === 1 ? 6 : 5;
+    const rows = DOTS.cup.map((row, y) => [...row].map((dot, x) => "ywo".includes(number[y - 2]?.[x - left] ?? " ") ? number[y - 2][x - left] : dot).join(""));
+    return draw("0 0 16 15", squares(rows, COLOURS), "cup");
+}
 
 /** How a T goes into a gap, for the tip. */
 export const spin = () => {
@@ -65,8 +75,7 @@ export const spin = () => {
 
 // ---- From the game
 
-const KINDS = ["elementary", "middle", "high", "university"];       // as their cups are, from above
-const SHEETS = { blocks: "blocks-22", grades: "site/grades", "grades-small": "site/grades-small", cups: "site/cups" };
+const SHEETS = { blocks: "blocks-22", grades: "site/grades", "grades-small": "site/grades-small" };
 
 /** Where the game's pictures are, as soon as it is known: at the server that answered last, or that answers now. */
 const game = async () => {
@@ -79,19 +88,16 @@ if (globalThis.document) {
 }
 
 /** A piece of a sheet; the style says how large one is. */
-function cut(className, x, y = 0, name = "") {
+function cut(className, x, name = "") {
     const piece = document.createElement("i");
     piece.className = className;
     piece.style.setProperty("--x", x);
-    piece.style.setProperty("--y", y);
     if (name) [piece.role, piece.ariaLabel] = ["img", name];
     return piece;
 }
 
 /** The medal of a grade, by its name or by a rating. */
-export const medal = (grade, big = false) => cut(big ? "medal big" : "medal", gradeAt(grade), 0, GRADES[gradeAt(grade)][1]);
-/** The cup of the first, second or third school of a kind. */
-export const cup = (place, kind) => cut("cup", place - 1, KINDS.indexOf(kind), `Cup ${place}`);
+export const medal = (grade, big = false) => cut(big ? "medal big" : "medal", gradeAt(grade), GRADES[gradeAt(grade)][1]);
 
 /** A picture that is a file of its own; without it there are its words, or only its place. */
 export function picture(name, className = "", alt = "") {
