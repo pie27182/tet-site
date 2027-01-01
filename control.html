@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controls - Tetris</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="frame.js"></script>
+<body>
+<main id="control">
+    <ul class="legend"><li class="drop">Drop<li class="hold">Hold<li class="move">Move<li class="turn">Turn<li class="ghost">Ghost<li class="item">Items</ul>
+    <div class="keyboard" aria-hidden="true">
+        <div>
+            <p><kbd class="item">~</kbd><kbd class="item">1</kbd><kbd class="item">2</kbd><kbd class="item">3</kbd><kbd class="item">4</kbd><kbd class="item">5</kbd><kbd class="item">6</kbd><kbd>7</kbd><kbd>8</kbd><kbd>9</kbd><kbd>0</kbd><kbd>-</kbd><kbd>=</kbd><kbd class="w2">←</kbd></p>
+            <p><kbd class="item w15">Tab</kbd><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd class="item">R</kbd><kbd class="item">T</kbd><kbd>Y</kbd><kbd>U</kbd><kbd>I</kbd><kbd>O</kbd><kbd>P</kbd><kbd>[</kbd><kbd>]</kbd><kbd class="w15">\</kbd></p>
+            <p><kbd class="w18">Caps</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd class="ghost">G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd><kbd>'</kbd><kbd class="w22">Enter</kbd></p>
+            <p><kbd class="hold w25">Shift</kbd><kbd class="turn">Z</kbd><kbd class="turn">X</kbd><kbd class="hold">C</kbd><kbd class="item">V</kbd><kbd>B</kbd><kbd>N</kbd><kbd>M</kbd><kbd>,</kbd><kbd>.</kbd><kbd>/</kbd><kbd class="hold w25">Shift</kbd></p>
+            <p><kbd class="turn w15">Ctrl</kbd><kbd class="w15">Alt</kbd><kbd class="drop w7">Spacebar</kbd><kbd class="w15">Alt</kbd><kbd class="turn w15">Ctrl</kbd></p>
+        </div>
+        <div>
+            <p><kbd class="turn">↑</kbd></p>
+            <p><kbd class="move">←</kbd><kbd class="drop">↓</kbd><kbd class="move">→</kbd></p>
+        </div>
+        <div>
+            <p><kbd class="pad">7</kbd><kbd class="pad">8</kbd><kbd class="pad">9</kbd></p>
+            <p><kbd class="pad">4</kbd><kbd class="pad">5</kbd><kbd class="pad">6</kbd></p>
+            <p><kbd class="pad">1</kbd><kbd class="pad">2</kbd><kbd class="pad">3</kbd></p>
+            <p><kbd class="pad w2">0</kbd><kbd>.</kbd></p>
+        </div>
+    </div>
+    <div class="scroll"><table class="keys">
+        <thead><tr><th>Function<th>Detail<th>Keyboard<th>Num pad A<th>Num pad B<th>Num pad C
+        <tbody>
+        <tr><th rowspan="4">Items<td>Use on anyone<td><kbd class="item">~</kbd> or <kbd class="item">V</kbd><td>-<td>-<td>-
+        <tr><td>Use on a player or yourself<td><kbd class="item">1</kbd> ~ <kbd class="item">6</kbd><td>-<td>-<td>Num 1~6
+        <tr><td>Change the order<td><kbd class="item">Tab</kbd><td>-<td>-<td>-
+        <tr><td>Throw away<td><kbd class="item">T</kbd> or <kbd class="item">R</kbd><td>-<td>-<td>-
+        <tr><th>Hold<td>-<td><kbd class="hold">Shift</kbd> or <kbd class="hold">C</kbd><td>Num 0<td>Num 0<td>-
+        <tr><th>Ghost<td>-<td><kbd class="ghost">G</kbd><td>-<td>-<td>-
+        <tr><th rowspan="2">Turn<td>Counterclockwise<td><kbd class="turn">Ctrl</kbd> or <kbd class="turn">Z</kbd><td>Num 3, 5, 7<td>Num 3, 7<td>Num 7
+        <tr><td>Clockwise<td><kbd class="turn">X</kbd> or <kbd class="turn">↑</kbd><td>Num 1, 8, 9<td>Num 1, 5, 9<td>Num 9
+        <tr><th rowspan="2">Drop<td>Hard drop<td><kbd class="drop w7">Spacebar</kbd><td>-<td>Num 8<td>-
+        <tr><td>Soft drop<td><kbd class="drop">↓</kbd><td>Num 2<td>Num 2<td>-
+        <tr><th rowspan="2">Move<td>Right<td><kbd class="move">→</kbd><td>Num 6<td>Num 6<td>-
+        <tr><td>Left<td><kbd class="move">←</kbd><td>Num 4<td>Num 4<td>-
+    </table></div>
+</main>

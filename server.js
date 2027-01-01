@@ -52,3 +52,17 @@ export class Server {
         return reply;
     }
 }
+
+/** What every page begins with: the server, what it says of everyone, and who is logged in; an empty list
+ *  of channels if no server answers. */
+async function begin() {
+    const servers = addresses(await (await fetch("servers.txt")).text()), known = sessionStorage.getItem("server");
+    const found = await find(servers.includes(known) ? [known, ...servers] : servers);
+    if (!found) return { server: null, ranks: { ...MISSING, channels: [], rating: [], single: { marathon: [], forty: [], ultra: [] } }, me: null };
+    const [address, ranks] = found, server = new Server(address, localStorage);
+    sessionStorage.setItem("server", address);
+    const me = server.session ? await server.ask("me").then((reply) => reply.me, () => null) : null;
+    return { server, ranks, me };
+}
+
+export const site = globalThis.document && begin();
