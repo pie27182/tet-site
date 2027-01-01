@@ -32,7 +32,7 @@ header:has(.falling) nav { top: 18px; }
 header nav { display: flex; justify-content: space-evenly; }
 header nav a { padding: 0 18px; color: var(--link); font: 700 17px/34px var(--futura); }
 header nav a:hover { color: #fff; text-decoration: none; }
-header nav .here { color: #00566f; background: var(--p-choice, #1fe3fa) 0 0 / 100% 100%; }
+header nav .here { color: #fff; }
 .stack { --cell: 21px; position: absolute; bottom: 0; height: 0; pointer-events: none; }
 .stack i { position: absolute; left: calc(var(--x) * var(--cell)); bottom: calc(var(--y) * var(--cell)); width: var(--cell); height: var(--cell);
     background: var(--p-blocks-site, none) calc(var(--left) * -1 * var(--cell)) calc(var(--top) * -1 * var(--cell)) / auto calc(4 * var(--cell)); }
@@ -65,26 +65,21 @@ header nav .here { color: #00566f; background: var(--p-choice, #1fe3fa) 0 0 / 10
 .calendar { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
 .calendar .head { color: #ffe062; }
 .calendar .there { color: #0000; background: var(--p-present, #ffc766) 50% no-repeat; }
-.channels { padding: 10px 11px; background: var(--p-channels, none) no-repeat; }
-.channels h2 { height: 32px; }
-.channels > p { width: 106px; margin-top: 2px; color: #ffc1b3; font-size: 11px; line-height: 13px; }
-.areas { position: absolute; left: 140px; top: 5px; display: grid; grid-template-columns: repeat(3, 152px); gap: 6px; }
-.areas span { overflow: hidden; padding-left: 7px; color: #bfeaff; font-size: 10px; letter-spacing: -.3px; line-height: 21px; white-space: nowrap; }
-.areas span:nth-child(2) { color: #ddd0ff; } .areas span:nth-child(3) { color: #ffc1b3; }
-.areas b { color: #fff; font-size: 11px; }
-.steps { position: absolute; left: 119px; top: 4px; color: #ffe3de; }
-.steps b { position: absolute; left: -108px; top: 5px; width: 90px; color: #fff; font-size: 13px; }
+.channels { display: grid; grid-template-columns: 112px 1fr; grid-template-rows: auto auto 1fr; align-content: start; gap: 4px 18px; padding: 12px 11px; }
+.channels h2 { line-height: 18px; }
+.channels > p { color: #ffc1b3; font-size: 11px; line-height: 13px; white-space: pre-line; }
+.list { grid-area: 1 / 2 / -1; align-self: start; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 100%; overflow-y: auto; }
+.start { margin-top: 4px; }
+.start button { width: 100%; height: 60px; color: #fff; font: 700 30px/58px var(--futura); text-shadow: 0 2px 2px #b45a00; background: var(--p-channel-on, #ffa814) 0 0 / 100% 100%; }
+.steps { position: absolute; left: 0; right: 0; top: 0; height: 60px; padding: 4px 0 0 119px; color: #ffe3de; background: var(--p-channels-home, none) no-repeat; }
+.steps b { position: absolute; left: 11px; top: 9px; color: #fff; font-size: 13px; }
 .steps ol { position: relative; display: flex; }
 .steps li { width: 31px; overflow: hidden; font: 8px/14px Tahoma, Verdana, sans-serif; letter-spacing: -.5px; text-align: center; white-space: nowrap; }
-.steps .reached { position: absolute; left: 0; top: 15px; width: calc(var(--steps, 0) * 31px); height: 39px; background: var(--p-grade-medals, none) 0 2px no-repeat, var(--p-grade-bar, none) no-repeat; }
-.channels h3 { position: absolute; left: 138px; top: 32px; font-size: 12px; }
-.list { position: absolute; left: 140px; top: 54px; display: grid; grid-template-columns: repeat(3, 152px); gap: 6px; max-height: 124px; overflow-y: auto; }
+.steps .reached { position: absolute; left: 119px; top: 19px; width: calc(var(--steps, 0) * 31px); height: 39px; background: var(--p-grade-medals, none) 0 2px no-repeat, var(--p-grade-bar, none) no-repeat; }
 .list button { display: flex; color: #fff; font-family: inherit; justify-content: space-between; align-items: center; height: 29px; padding: 0 8px; font-size: 11px; font-weight: 700; white-space: nowrap; background: var(--p-channel, #ff5d57) 0 0 / 100% 100%; }
 .list button:hover { text-decoration: none; }
 .list button:is(:hover, [aria-pressed="true"]) { background-image: var(--p-channel-on, none); background-color: #ffa814; }
 .list span { margin-left: 4px; color: #ffe3de; font-size: 10px; letter-spacing: -.3px; font-weight: 400; }
-.start { position: absolute; left: 11px; top: 86px; width: 112px; }
-.start button { width: 100%; height: 56px; color: #fff; font: 700 27px/54px var(--futura); text-shadow: 0 2px 2px #b45a00; background: var(--p-channel-on, #ffa814) 0 0 / 100% 100%; }
 .start button:hover { filter: brightness(1.08); }
 .list p { grid-column: 1 / -1; color: #ffd9cf; }
 .promo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #0071a2; text-align: center; background: linear-gradient(#c9eaf6, #fff 60%); }
@@ -93,22 +88,19 @@ header nav .here { color: #00566f; background: var(--p-choice, #1fe3fa) 0 0 / 10
 .promo:hover { text-decoration: none; }
 
 /* ---- The first page */
+body:has(#home) .channels { background: linear-gradient(#0000 244px, #d22d29 244px), var(--red); }
+body:has(#home) .channels:has(.steps) { padding-top: 72px; }
 body:has(#home) .band { height: 250px; }
 body:has(#home) .band .inside { grid-template-columns: 200px 555px 205px; height: 250px; background: none; }
 #home { width: 960px; margin: 6px auto 0; }
 body:has(#home) .login { height: 244px; padding: 14px 12px; background: var(--p-login-home, var(--red)) no-repeat; }
 body:has(#home) .login h2 { width: 173px; height: 14px; background-image: var(--p-login-title-home, none); }
 body:has(#home) .login label input:not([type=radio]) { width: 99px; }
-body:has(#home) .channels { padding-top: 69px; background: var(--p-channels-home, var(--red)) no-repeat; }
-body:has(#home) .areas { left: 119px; top: 64px; grid-template-columns: repeat(3, 140px); }
-body:has(#home) .channels h3 { left: 122px; top: 94px; }
-body:has(#home) .start { left: 11px; top: 142px; width: 98px; } body:has(#home) .start button { height: 72px; font-size: 32px; }
-body:has(#home) .list { left: 119px; top: 115px; grid-template-columns: repeat(3, 140px); max-height: 118px; }
 body:has(#home) .list button { padding: 0 5px; font-size: 10px; }
 body:has(#home) .promo { height: 244px; }
 .blue { position: relative; display: grid; grid-template-columns: 200px 760px; min-height: 205px; color: #82ddff; background: var(--p-family, none) 100% 0 no-repeat, #009dd9; }
 .blue::before { content: ""; position: absolute; left: 200px; width: 540px; height: 205px; background: var(--p-family, none); }
-.blue > * { position: relative; }
+.blue > * { position: relative; min-width: 0; }
 .welcome, .friends { padding: 11px 13px; white-space: pre-line; background: var(--p-family-menu, #0089c4) no-repeat; }
 .welcome { background: var(--p-welcome, none) no-repeat, var(--p-family-menu, #0089c4) no-repeat; }
 .blue h2 { height: 18px; color: #fff; font: 700 17px/22px var(--futura); }
@@ -116,6 +108,7 @@ body:has(#home) .promo { height: 244px; }
 .friends .choices { margin: 12px 0 0 -8px; }
 .friends .choices button:not([aria-pressed=true]) { color: #bdeaff; }
 .shelf { display: grid; grid-template-columns: repeat(5, 129px); width: max-content; margin: 23px auto; background: var(--p-shelf, #1bb6f4); }
+.shelf .price { font-size: 11px; white-space: nowrap; }
 .shelf li { height: 158px; padding-top: 12px; text-align: center; }
 .shelf a { display: block; color: var(--dark); }
 .shelf img { display: block; margin: 0 auto 6px; }
@@ -376,10 +369,10 @@ body > footer { position: relative; width: 960px; margin: 0 auto; padding: 24px 
     .login label { height: 28px; }
     .login label input:not([type=radio]), body:has(#home) .login label input:not([type=radio]) { flex: 1; margin-right: 56px; height: 27px; }
     .login .enter { top: 8px; }
-    .start, body:has(#home) .start { position: static; width: auto; margin-top: 10px; }
-    .areas, .channels h3, .list, body:has(#home) :is(.channels .areas, .channels h3, .list) { position: static; margin-top: 8px; max-height: none; }
-    .list, body:has(#home) .list { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-    body:not(:has(#home)) :is(.promo, .channels p), .areas, .steps { display: none; }
+    .channels, body:has(#home) .channels:has(.steps) { grid-template-columns: 1fr; padding-top: 14px; } .list { grid-area: auto; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .steps { display: none; }
+    /* on the other pages only the way into the game, so that the page itself is in sight */
+    body:not(:has(#home)) :is(.promo, .channels > :not(.start), .login > p:not(:first-child, .buttons)) { display: none; }
     .promo, body:has(#home) .promo { height: auto; padding: 10px; flex-direction: row; } .promo img { width: 165px; } .promo b { white-space: normal; }
     .blue, .cards, .graph { grid-template-columns: 1fr; }
     .blue { background: #009dd9; }

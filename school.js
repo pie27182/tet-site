@@ -22,9 +22,7 @@ const pages = {
                 ...ranked(["School", "School rating", "Members"], schools, (one) => [school(one), number(one.points, 2), one.members], "School"));
         };
         const [, last] = calendar(ranks.month), its = month(ranks.month);
-        main.append(make("p", { className: "period" }, make("b", {}, "Period"), `${its} 1 ~ ${its} ${last}`), own("My School's Ranking", me, mine), place,
-            note("On the 1st of each month the best schools of the last month enter the Hall of Fame, the school ratings go back to 0, and a new battle begins."),
-            note("Players who play in an abnormal way may be left out of the ranking."));
+        main.append(make("p", { className: "period" }, make("b", {}, "Period"), `${its} 1 ~ ${its} ${last}`), own("My School's Ranking", me, mine), place);
         show(0);
     },
 

@@ -1,24 +1,24 @@
 // The item shop. The codes and the prices are those of tet-naegong's goods.txt.
 
-import { $, button, choices, make, number, trying } from "./page.js";
+import { $, button, make, number, trying } from "./page.js";
 import { logIn } from "./frame.js";
 import { thing } from "./pictures.js";
 import { site } from "./server.js";
 import { opened } from "./windows.js";
 
-/** Name, code, what each period costs, what it does. H hours, D days, C uses. */
+/** By page: name, code, what each period costs, what it does. H hours, D days, C uses. The Ladder is not here: it leads
+ *  into channels by grade, and there are only free ones. */
 const GOODS = {
-    "Ticket Shop": [
+    pass: [
         ["Free Club", "PM0HT10002", { D030: 5500 }, "Plus host for 30 days, and 1,000 TP"],
         ["Royal Club", "PM0HT10001", { D030: 9900 }, "Plus host, Tetris Hold and Next for 30 days, and 1,500 TP"],
-        ["Super Pack", "PP0HT10006", { D030: 19800 }, "Super host, Tetris Hold, Next and Ladder for 30 days, and 2,000 TP"],
+        ["Super Pack", "PP0HT10006", { D030: 19800 }, "Super host, Tetris Hold and Next for 30 days, and 2,000 TP"],
         ["Plus Host", "PU0HT10003", { D001: 1500, D007: 3500, D030: 7000 }, "Open any number of plus rooms, with more rating and TP for the host"],
         ["Normal Host", "PU0TT10014", { D001: 400, D007: 2000 }, "Open any number of normal rooms"]],
-    "Item Shop": [
+    goods: [
         ["Tetris Hold", "PF0HT10004", { D003: 250, D007: 750, D030: 1750 }, "Hold without limit"],
         ["Tetris Next", "PF0HT10005", { D003: 150, D007: 350, D030: 750 }, "All 6 next pieces are shown"],
         ["Private Room", "PF0HT10008", { D001: 500 }, "Open rooms with a password"],
-        ["Ladder", "PF0HT10007", { D001: 4000 }, "Enter the channels above your grade"],
         ["Rating Time (hours)", "PF0HT10021", { H003: 100, H006: 300, H024: 500 }, "Twice the rating, for grades below Titan"],
         ["Rating Time (days)", "PF0HT10022", { D001: 500, D007: 1000, D030: 4000 }, "Twice the rating, for grades below Titan"],
         ["Rating +1000", "PF0HT10017", { C001: 3000 }, "1,000 more rating at once, up to the grade Demon"],
@@ -36,7 +36,7 @@ export function period(code) {
 const price = (prices) => make("span", { className: "price" }, make("i", {}, "TP"), Object.values(prices).map((each) => number(each)).join(" / "));
 
 /** Some things of the shop, for the first page. */
-export const shelf = (many) => make("ul", { className: "shelf" }, GOODS["Item Shop"].slice(0, many).map(([name, code, prices]) =>
+export const shelf = (many) => make("ul", { className: "shelf" }, GOODS.goods.slice(0, many).map(([name, code, prices]) =>
     make("li", {}, make("a", { href: "goods.html" }, thing(code), name), price(prices))));
 
 /** Asks what is to be bought, and for whom, and buys it. With a nickname it is a gift. */
@@ -58,11 +58,9 @@ function order([name, group, prices, words], server, me) {
     opened("Buy", form, false);
 }
 
-async function start(main) {
-    const { server, me } = await site, names = Object.keys(GOODS), list = make("ul", { className: "goods" });
-    const show = (at) => list.replaceChildren(...GOODS[names[at]].map((good) => make("li", {}, thing(good[1]), make("b", {}, good[0]), price(good[2]),
-        make("p", {}, good[3]), button("Buy", () => me ? order(good, server, me) : logIn(), { className: "button green" }))));
-    main.append(choices(names, show, 1, "tabs"), list);
-    show(1);
+async function start(main, goods) {
+    const { server, me } = await site;
+    main.append(make("ul", { className: "goods" }, goods.map((good) => make("li", {}, thing(good[1]), make("b", {}, good[0]), price(good[2]),
+        make("p", {}, good[3]), button("Buy", () => me ? order(good, server, me) : logIn(), { className: "button green" })))));
 }
-if ($("main#goods")) start($("main"));
+if (GOODS[$("main").id]) start($("main"), GOODS[$("main").id]);

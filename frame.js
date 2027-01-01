@@ -9,14 +9,13 @@ import { GRADES } from "./words.js";
 
 /** The menu: in each part its pages, and of each page its name and its tabs. The yellow column has the pages of a part. */
 const MENU = {
-    "COMMUNITY": [["Notice", { notice: "" }], ["Event", { event: "" }],
-                  ["Board", { freeboard: "Free Board", best: "Best", friend: "Find Friends" }], ["Poll", { poll: "" }]],
-    "RANKING": [["School Battle", { schoolrank: "This Month", honor: "Hall of Fame", register: "My School", intro: "About" }],
-                ["Game Ranking", { multirank: "Multi Ranking", singlerank: "Single Ranking" }],
-                ["Unusual Ranking", { unusual: "" }]],
-    "ITEM SHOP": [["Item Shop", { goods: "" }]],
+    "TETRIS ZONE": [["Notice", { notice: "" }], ["Event", { event: "" }],
+                    ["Community", { freeboard: "Free Board", best: "Best", friend: "Find Friends" }], ["Poll", { poll: "" }]],
     "GAME GUIDE": [["Controls", { control: "" }], ["Game Mode", { multi: "Multi Mode", single: "Single Mode" }],
                    ["Rating & Grade", { exgrade: "" }], ["FAQ", { faq: "" }]],
+    "RANKING": [["School Battle", { schoolrank: "This Month", honor: "Hall of Fame", register: "My School", intro: "About" }],
+                ["Game Ranking", { multirank: "Multi Ranking", singlerank: "Single Ranking" }], ["Records", { unusual: "" }]],
+    "ITEM SHOP": [["Item Shop", { goods: "" }], ["Ticket Shop", { pass: "" }]],
 };
 const main = $("main"), here = main.id;
 const [section, page] = Object.entries(MENU).flatMap(([name, pages]) => pages.filter((each) => here in each[1]).map((each) => [name, each]))[0]
@@ -83,26 +82,24 @@ function member(me, server) {
     return [info("", me.name), make("p", { className: "buttons" }, mine, out),
         make("p", {}, grade(me.grade), " ", make("b", {}, number(me.rating))),
         info("Record ", `${number(me.wins)}W ${number(me.losses)}L`),
-        info("School ", me.school.name || "–"), info("Attendance ", number(me.attendance.days.length))];
+        info("School ", me.school.name || "–"), info("Attendance ", `${me.attendance.days.length} day${me.attendance.days.length === 1 ? "" : "s"}`)];
 }
 
-const AREAS = [["Amateur", "Novice–Expert"], ["Pro", "Hero–Titan"], ["Top 1%", "Overlord–Almighty"]];
 /** The grades without their three steps: Citizen, but not Citizen 2. */
 const STEPS = GRADES.filter(([, name]) => /^God|[^23]$/.test(name)).map(([, name, least]) => [name.startsWith("God") ? name : name.replace(" 1", ""), least]);
 
-function band() {
-    const member = make("section", { className: "login" }, make("h2", { className: "pictured" }, "TETRIS MEMBERSHIP"), login());
-    const list = make("div", { className: "list" });
-    const channels = make("section", { className: "channels" }, make("h2", { className: "pictured" }, "SELECT\nCHANNEL"), make("p", {}, "Log in to play."),
-        here === "home" ? make("a", { className: "steps", href: "exgrade.html" }, make("b", {}, "My grade?"), make("i", { className: "reached" }), make("ol", {}, STEPS.map(([name]) => make("li", {}, name)))) : null,
-        make("p", { className: "areas" }, AREAS.map(([name, grades]) =>
-            make("span", {}, make("b", {}, name), ` ${grades}`))),
-        make("h3", {}, "All grades area"), list);
-    return [make("div", { className: "band" }, make("div", { className: "inside" }, member, channels,
-        make("a", { className: "promo", href: "download.html" }, picture("site/season2", "", "TETRIS SEASON 2"), make("b", {}, "for Windows"), make("span", { className: "button green" }, "Download")))), member, list];
+/** How far one is, on the first page. */
+function steps(rating) {
+    const reached = make("i", { className: "reached" });
+    reached.style.setProperty("--steps", 1 + STEPS.findLastIndex(([, least]) => least <= rating));
+    return make("a", { className: "steps", href: "exgrade.html" }, make("b", {}, "My grade"), reached, make("ol", {}, STEPS.map(([name]) => make("li", {}, name))));
 }
 
-const [red, box, list] = band();
+const box = make("section", { className: "login" }, make("h2", { className: "pictured" }, "TETRIS MEMBERSHIP"), login());
+const list = make("div", { className: "list" }), words = make("p", {}, "Log in to play.");
+const channels = make("section", { className: "channels" }, make("h2", {}, "SELECT\nCHANNEL"), words, list);
+const red = make("div", { className: "band" }, make("div", { className: "inside" }, box, channels,
+    make("a", { className: "promo", href: "download.html" }, picture("site/season2", "", "TETRIS SEASON 2"), make("b", {}, "for Windows"), make("span", { className: "button green" }, "Download"))));
 document.body.prepend(menu(), red);
 main.after(make("footer", {}, make("p", {}, "Tetris ® & © 1985~2008 Tetris Holding, LLC. Game Design by Alexey Pajitnov. Logo Design by Roger Dean."),
     make("p", {}, "Made by players. Not connected with NHN, Hangame or The Tetris Company.")));
@@ -111,7 +108,7 @@ if (here !== "home") {
     const columns = make("div", { className: "columns inside" });
     main.before(columns);
     columns.append(
-        make("aside", {}, make("h2", {}, section), MENU[section].length > 1 ? items(MENU[section]) : ""), main);
+        make("aside", {}, make("h2", {}, section), items(MENU[section])), main);
     main.prepend(make("h1", {}, name),
         names.length > 1 ? make("nav", { className: "tabs" }, names.map(([file, text]) =>
             link(text, `${file}.html`, { ariaCurrent: file === here ? "page" : null }))) : "");
@@ -120,17 +117,17 @@ if (here !== "home") {
 site.then(({ server, ranks, me }) => {
     const choose = (its) => {
         channel = its === channel ? 0 : its;
-        channels.forEach((each, at) => each.setAttribute("aria-pressed", ranks.channels[at].number === channel));
+        buttons.forEach((each, at) => each.setAttribute("aria-pressed", ranks.channels[at].number === channel));
     };
-    const channels = ranks.channels.map(({ number: its, players }) =>
+    const buttons = ranks.channels.map(({ number: its, players }) =>
         make("button", { type: "button", ariaPressed: "false", disabled: !me, onclick: () => choose(its) }, `Free channel ${its}`, make("span", {}, `${players} playing`)));
-    list.append(...channels,
+    list.append(...buttons,
         ...server ? [] : [make("p", {}, "No server answers now. Try again later.")]);
     if (me) {
         box.replaceChildren(...member(me, server));
         const start = make("div", { className: "start" });
         start.append(button("PLAY", trying(start, play), { className: "" }));
-        $(".channels > p").replaceWith(make("p", {}, "Choose a channel and press PLAY."), start);
-        $(".steps .reached")?.style.setProperty("--steps", 1 + STEPS.findLastIndex(([, least]) => least <= me.rating));
+        words.replaceWith(make("p", {}, "Choose a channel\nand press PLAY."), start);
+        if (here === "home") channels.prepend(steps(me.rating));
     }
 });
