@@ -20,7 +20,7 @@ const MENU = {
 };
 const main = $("main"), here = main.id;
 const [section, page] = Object.entries(MENU).flatMap(([name, pages]) => pages.filter((each) => here in each[2]).map((each) => [name, each]))[0]
-    ?? ["GAME GUIDE", ["Download", "", { download: "" }]];          // which the yellow column has on every page
+    ?? (here === "download" ? ["GAME GUIDE", ["Download", "", { download: "" }]] : []);     // to which every page has its own button
 const first = (tabs) => `${Object.keys(tabs)[0]}.html`;
 const items = (pages) => make("ul", {}, pages.map((each) =>
     make("li", {}, link(each[0], first(each[2]), { ariaCurrent: each === page ? "page" : null }))));
