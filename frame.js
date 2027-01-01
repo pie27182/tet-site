@@ -58,31 +58,25 @@ async function play(channel) {
     location.href = `${new URL("/play/", server.address)}#${new URLSearchParams({ name, ticket, channel })}`;
 }
 
-/** The login, or the form of a new player in its place. */
-function login(joining = false) {
+/** The login. An ID that is new is asked for a nickname and a character, and becomes an account. */
+function login() {
     const field = (label, name, type, rest) => make("label", {}, make("b", { className: `pictured ${label}` }, label), make("input", { name, type, required: true, ...rest }));
-    const nickname = () => field("", "nickname", "text", { placeholder: "Nickname", maxLength: 12, autocomplete: "off", title: "4 to 12 letters or digits, as others see you" });
     const gender = (value, text) => make("label", {}, make("input", { type: "radio", name: "gender", value, defaultChecked: value === "M" }), text);
-    const form = make("form", {}, field("ID", "name", "text", { autocomplete: "username", pattern: "[a-z0-9_]{3,12}", title: "3 to 12 small letters, digits or _" }),
-        field("PW", "password", "password", { autocomplete: joining ? "new-password" : "current-password", minLength: 8, maxLength: 128 }),
-        joining ? [nickname(), make("p", { className: "gender" }, gender("M", "Male"), gender("F", "Female"))] : null,
-        joining ? null : button("LOGIN", null, { type: "submit", className: "enter pictured" }),
-        make("p", { className: "buttons" }, joining ? button("Join", null, { type: "submit" }) : null,
-            button(joining ? "Back" : "Sign up", () => {
-                const other = login(!joining);
-                form.replaceWith(other);
-                $("input", other).focus();
-            })));
+    const nickname = field("", "nickname", "text", { placeholder: "Nickname", maxLength: 12, autocomplete: "off", title: "4 to 12 letters or digits, as others see you" });
+    const character = make("p", { className: "gender" }, gender("M", "Male"), gender("F", "Female"));
+    const own = [field("ID", "name", "text", { autocomplete: "username", pattern: "[a-z0-9_]{3,12}", title: "3 to 12 small letters, digits or _" }),
+        field("PW", "password", "password", { autocomplete: "current-password", minLength: 8, maxLength: 128 })];
+    const form = make("form", {}, own, button("LOGIN", null, { type: "submit", className: "enter pictured" }));
+    own.forEach((each) => each.oninput = () => (nickname.remove(), character.remove()));        // another ID, which may be there
     form.onsubmit = trying(form, async () => {
         const { server } = await site;
         if (!server) throw new Error("no server answers now");
         try {
-            await server.ask(joining ? "sign up" : "log in", Object.fromEntries(new FormData(form)));
+            await server.ask(character.isConnected ? "sign up" : "log in", Object.fromEntries(new FormData(form)));
         } catch (wrong) {
-            if (wrong.message === "choose a nickname") {        // an account that has never played
-                const row = nickname();
-                $("label:nth-of-type(2)", form).after(row);
-                $("input", row).focus();
+            if (wrong.message.endsWith("choose a nickname")) {
+                own[1].after(nickname, ...wrong.message.startsWith("new ID") ? [character] : []);   // or an account that has never played
+                $("input", nickname).focus();
             }
             throw wrong;
         }

@@ -72,7 +72,7 @@ header ul ul a[aria-current] { text-shadow: 0 0 6px #0071a2; }
 .login .out { position: absolute; right: 9px; top: 9px; color: #ffc4b2; font-size: 11px; }
 .login p { color: #ffc4b2; }
 .login .buttons { display: flex; gap: 2px; margin: 5px 0; }
-.login .buttons > * { flex: 1; color: #ffded1; font-size: 11px; line-height: 20px; text-align: center; background: var(--p-member-button, #ff6b50) 0 0 / 100% 100%; }
+.login .buttons a { flex: 1; color: #ffded1; font-size: 11px; line-height: 20px; text-align: center; background: var(--p-member-button, #ff6b50) 0 0 / 100% 100%; }
 .login .school a { color: #fff; }
 .present { position: absolute; left: 0; right: 0; bottom: 4px; background: #ff512f; }
 .present summary { position: relative; height: 30px; white-space: nowrap; padding: 0 11px; color: #ffe0c5; font-size: 11px; line-height: 30px; list-style: none; cursor: pointer; background: var(--p-attendance, none) 0 0 / 100% 100%; }
