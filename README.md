@@ -31,7 +31,7 @@ polls need no change here: the operator of a server writes them, see [tet-gate].
 ## Put it on the web
 
 **With the game server:** nothing to do. [tet-pcbang](https://github.com/pie27182/tet-pcbang) brings this site along and
-serves it at `https://example.org/site/`, beside the game at `https://example.org/`. Its update brings a new version.
+serves it at `https://example.org/`, and the game, which PLAY opens, at `https://example.org/play/`. Its update brings a new version.
 
 **Anywhere else:** it is a folder of files, and any web server or hosting can show it, at the root of an address or in a
 folder below. On GitHub it is Settings → Pages → Deploy from a branch → `main`, `/ (root)`. To see it on your own
@@ -40,7 +40,7 @@ computer: `python3 -m http.server`, then http://localhost:8000.
 `servers.txt` has the servers that it asks, an address in each line, as players open the game: `https://example.org`. A
 site with `https` can only ask servers with `https`.
 
-The page asks the first server that is there, which has the records of all. So it says the same whichever answers, and
+The page asks the server that it came from or else the first one that is there, which has the records of all. So it says the same whichever answers, and
 there can be as many copies of this site as one likes. A login is good for one server, for a week: if that one is gone,
 log in again at the next. The pictures come from it too; with a server that has none (`./pcbang art`) the site has plain colours.
 

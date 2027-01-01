@@ -60,16 +60,19 @@ header ul ul a[aria-current] { text-shadow: 0 0 6px #0071a2; }
 .login h2 { width: 112px; height: 31px; background: var(--p-login-title, none) no-repeat; }
 .login form { position: relative; display: grid; gap: 1px; margin-top: 7px; }
 .login label { display: flex; height: 21px; }
-.login label b { width: 21px; height: 18px; color: #ffc1b3; font: 700 10px/18px var(--futura); background: var(--p-login-id, none) no-repeat; }
-.login .PW { background-image: var(--p-login-pw, none); }
-.login label input { width: 84px; height: 21px; padding: 0 4px; border: 0; color: #fff; background: #ff7a76; font: 12px Tahoma, sans-serif; }
-.login form button { position: absolute; right: 0; top: 2px; width: 48px; height: 39px; color: #fff; background: var(--p-login-button, #cf1410) no-repeat; font: 700 11px var(--futura); }
-.login .wrong { color: #ffe9a8; }
+.login label b { width: 21px; height: 18px; color: #ffc1b3; font: 700 10px/18px var(--futura); }
+.login .ID { background: var(--p-login-id, none) no-repeat; }
+.login .PW { background: var(--p-login-pw, none) no-repeat; }
+.login label input:not([type=radio]) { width: 84px; height: 21px; padding: 0 4px; border: 0; color: #fff; background: #ff7a76; font: 12px Tahoma, sans-serif; }
+.login .enter { position: absolute; right: 0; top: 2px; width: 48px; height: 39px; color: #fff; background: var(--p-login-button, #cf1410) no-repeat; font: 700 11px var(--futura); }
+.login .wrong { color: #ffe9a8; font-size: 11px; line-height: 12px; }
+.login .gender { display: flex; gap: 12px; padding-left: 21px; font-size: 11px; } .login .gender label { align-items: center; gap: 3px; }
+.login input::placeholder { color: #ffd0c8; }
 .login .name { width: 95px; overflow: hidden; color: #fff; font-weight: 700; text-overflow: ellipsis; }
 .login .out { position: absolute; right: 9px; top: 9px; color: #ffc4b2; font-size: 11px; }
 .login p { color: #ffc4b2; }
 .login .buttons { display: flex; gap: 2px; margin: 5px 0; }
-.login .buttons a { flex: 1; color: #ffded1; font-size: 11px; line-height: 20px; text-align: center; background: var(--p-member-button, #ff6b50) 0 0 / 100% 100%; }
+.login .buttons > * { flex: 1; color: #ffded1; font-size: 11px; line-height: 20px; text-align: center; background: var(--p-member-button, #ff6b50) 0 0 / 100% 100%; }
 .login .school a { color: #fff; }
 .present { position: absolute; left: 0; right: 0; bottom: 4px; background: #ff512f; }
 .present summary { position: relative; height: 30px; white-space: nowrap; padding: 0 11px; color: #ffe0c5; font-size: 11px; line-height: 30px; list-style: none; cursor: pointer; background: var(--p-attendance, none) 0 0 / 100% 100%; }
@@ -95,9 +98,13 @@ header ul ul a[aria-current] { text-shadow: 0 0 6px #0071a2; }
 .steps .reached { position: absolute; left: 0; top: 15px; width: calc(var(--steps, 0) * 31px); height: 39px; background: var(--p-grade-medals, none) 0 2px no-repeat, var(--p-grade-bar, none) no-repeat; }
 .channels h3 { position: absolute; left: 138px; top: 32px; font-size: 12px; }
 .list { position: absolute; left: 140px; top: 54px; display: grid; grid-template-columns: repeat(3, 152px); gap: 6px; max-height: 124px; overflow-y: auto; }
-.list a { display: flex; justify-content: space-between; align-items: center; height: 29px; padding: 0 8px; font-size: 11px; font-weight: 700; white-space: nowrap; background: var(--p-channel, #ff5d57) 0 0 / 100% 100%; }
-.list a:hover { text-decoration: none; background-image: var(--p-channel-on, none); }
+.list button { display: flex; color: #fff; font-family: inherit; justify-content: space-between; align-items: center; height: 29px; padding: 0 8px; font-size: 11px; font-weight: 700; white-space: nowrap; background: var(--p-channel, #ff5d57) 0 0 / 100% 100%; }
+.list button:hover { text-decoration: none; background-image: var(--p-channel-on, none); }
 .list span { margin-left: 4px; color: #ffe3de; font-size: 10px; letter-spacing: -.3px; font-weight: 400; }
+.start { position: absolute; left: 11px; top: 86px; width: 112px; }
+.start button { width: 100%; height: 56px; color: #fff; font: 700 27px/54px var(--futura); text-shadow: 0 2px 2px #b45a00; background: var(--p-channel-on, #ffa814) 0 0 / 100% 100%; }
+.start button:hover { filter: brightness(1.08); }
+.start .wrong { color: #ffe9a8; font-size: 11px; line-height: 12px; }
 .list p { grid-column: 1 / -1; color: #ffd9cf; }
 .promo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #0071a2; text-align: center; background: linear-gradient(#c9eaf6, #fff 60%); }
 .promo img { width: 100%; mask: linear-gradient(#0000, #000 12% 88%, #0000); }
@@ -111,13 +118,14 @@ body:has(#home) .band .inside { grid-template-columns: 200px 555px 205px; height
 #home { width: 960px; margin: 6px auto 0; }
 body:has(#home) .login { height: 244px; padding: 14px 12px; background: var(--p-login-home, var(--red)) no-repeat; }
 body:has(#home) .login h2 { width: 173px; height: 14px; background-image: var(--p-login-title-home, none); }
-body:has(#home) .login label input { width: 99px; }
+body:has(#home) .login label input:not([type=radio]) { width: 99px; }
 body:has(#home) .present[open] { top: 208px; }
 body:has(#home) .channels { padding-top: 69px; background: var(--p-channels-home, var(--red)) no-repeat; }
 body:has(#home) .areas { left: 119px; top: 64px; grid-template-columns: repeat(3, 140px); }
 body:has(#home) .channels h3 { left: 122px; top: 94px; }
+body:has(#home) .start { left: 11px; top: 142px; width: 98px; } body:has(#home) .start button { height: 72px; font-size: 32px; }
 body:has(#home) .list { left: 119px; top: 115px; grid-template-columns: repeat(3, 140px); max-height: 118px; }
-body:has(#home) .list a { padding: 0 5px; font-size: 10px; }
+body:has(#home) .list button { padding: 0 5px; font-size: 10px; }
 body:has(#home) .promo { height: 244px; }
 .blue { position: relative; display: grid; grid-template-columns: 200px 760px; min-height: 205px; color: #82ddff; background: var(--p-family, none) 100% 0 no-repeat, #009dd9; }
 .blue::before { content: ""; position: absolute; left: 200px; width: 540px; height: 205px; background: var(--p-family, none); }
@@ -463,8 +471,9 @@ body > footer { position: relative; width: 960px; margin: 0 auto; padding: 24px 
     .pieces :is(.login, .channels, .welcome) h2 { font-size: 18px !important; } .pieces .login label b { font-size: 11px !important; }
     .login form { max-width: 340px; }
     .login label { height: 28px; }
-    .login label input, body:has(#home) .login label input { flex: 1; margin-right: 56px; height: 27px; }
-    .login form button { top: 8px; }
+    .login label input:not([type=radio]), body:has(#home) .login label input:not([type=radio]) { flex: 1; margin-right: 56px; height: 27px; }
+    .login .enter { top: 8px; }
+    .start, body:has(#home) .start { position: static; width: auto; margin-top: 10px; }
     .present, .present[open], body:has(#home) .present[open] { position: static; margin: 8px -12px -14px; }
     .areas, .channels h3, .list, body:has(#home) :is(.channels .areas, .channels h3, .list) { position: static; margin-top: 8px; max-height: none; }
     .list, body:has(#home) .list { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }

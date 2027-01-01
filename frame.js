@@ -45,15 +45,49 @@ function menu() {
         make("nav", { onpointerleave: (event) => event.pointerType === "mouse" && open() }, make("ul", {}, headings)), here === "home" ? falling() : sides()));
 }
 
-function login() {
-    const field = (label, name, type, autocomplete) => make("label", {}, make("b", { className: `pictured ${label}` }, label), make("input", { name, type, autocomplete, required: true }));
-    const form = make("form", {}, field("ID", "name", "text", "username"), field("PW", "password", "password", "current-password"),
-                      button("LOGIN", null, { type: "submit", className: "pictured" }));
+/** Into the game. Who has not logged in does that first; 0 is any channel. */
+let wanted = null;
+async function play(channel) {
+    const { server, me } = await site;
+    if (!server) throw new Error("no server answers now");
+    if (!me && !server.session) {
+        wanted = channel;
+        return logIn();
+    }
+    const { name, ticket } = await server.ask("play");
+    location.href = `${new URL("/play/", server.address)}#${new URLSearchParams({ name, ticket, channel })}`;
+}
+
+/** The login, or the form of a new player in its place. */
+function login(joining = false) {
+    const field = (label, name, type, rest) => make("label", {}, make("b", { className: `pictured ${label}` }, label), make("input", { name, type, required: true, ...rest }));
+    const nickname = () => field("", "nickname", "text", { placeholder: "Nickname", maxLength: 12, autocomplete: "off", title: "4 to 12 letters or digits, as others see you" });
+    const gender = (value, text) => make("label", {}, make("input", { type: "radio", name: "gender", value, defaultChecked: value === "M" }), text);
+    const form = make("form", {}, field("ID", "name", "text", { autocomplete: "username", pattern: "[a-z0-9_]{3,12}", title: "3 to 12 small letters, digits or _" }),
+        field("PW", "password", "password", { autocomplete: joining ? "new-password" : "current-password", minLength: 8, maxLength: 128 }),
+        joining ? [nickname(), make("p", { className: "gender" }, gender("M", "Male"), gender("F", "Female"))] : null,
+        joining ? null : button("LOGIN", null, { type: "submit", className: "enter pictured" }),
+        make("p", { className: "buttons" }, joining ? button("Join", null, { type: "submit" }) : null,
+            button(joining ? "Back" : "Sign up", () => {
+                const other = login(!joining);
+                form.replaceWith(other);
+                $("input", other).focus();
+            })));
     form.onsubmit = trying(form, async () => {
         const { server } = await site;
         if (!server) throw new Error("no server answers now");
-        await server.ask("log in", Object.fromEntries(new FormData(form)));
-        location.reload();
+        try {
+            await server.ask(joining ? "sign up" : "log in", Object.fromEntries(new FormData(form)));
+        } catch (wrong) {
+            if (wrong.message === "choose a nickname") {        // an account that has never played
+                const row = nickname();
+                $("label:nth-of-type(2)", form).after(row);
+                $("input", row).focus();
+            }
+            throw wrong;
+        }
+        if (wanted === null) location.reload();
+        else await play(wanted);
     });
     return form;
 }
@@ -96,7 +130,8 @@ const STEPS = GRADES.filter(([, name]) => /^God|[^23]$/.test(name)).map(([, name
 function band() {
     const member = make("section", { className: "login" }, make("h2", { className: "pictured" }, "TETRIS MEMBERSHIP"), login());
     const list = make("div", { className: "list" });
-    const channels = make("section", { className: "channels" }, make("h2", { className: "pictured" }, "SELECT\nCHANNEL"), make("p", {}, "Choose a channel to enter the game."),
+    const start = make("div", { className: "start" }, button("PLAY", (event) => trying(start, () => play(0))(event)));
+    const channels = make("section", { className: "channels" }, make("h2", { className: "pictured" }, "SELECT\nCHANNEL"), make("p", {}, "Choose a channel to enter the game."), start,
         here === "home" ? make("a", { className: "steps", href: "exgrade.html" }, make("b", {}, "My grade?"), make("i", { className: "reached" }), make("ol", {}, STEPS.map(([name]) => make("li", {}, name)))) : null,
         make("a", { className: "areas", href: "exgrade.html" }, AREAS.map(([name, grades]) =>
             make("span", {}, make("b", {}, name), ` ${grades}`))),
@@ -125,7 +160,7 @@ if (here !== "home") {
 
 site.then(({ server, ranks, me }) => {
     list.append(...ranks.channels.map(({ number: its, players }) =>
-        make("a", { href: server.address }, `Free channel ${its}`, make("span", {}, `${players} playing`))),
+        make("button", { type: "button", onclick: trying(list, () => play(its)) }, `Free channel ${its}`, make("span", {}, `${players} playing`))),
         ...server ? [] : [make("p", {}, "No server answers now. Try again later.")]);
     if (me) {
         box.replaceChildren(...member(me, server));
