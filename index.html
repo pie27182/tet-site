@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC방</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="site.js"></script>
+<header>
+    <h1>PC방</h1>
+    <p>The block game of Hangame, as it was in 2012, kept alive by its players.</p>
+</header>
+<main>
+    <section class="play">
+        <div>
+            <h2>In the browser</h2>
+            <p>Nothing to download. Open it, sign in, play.</p>
+            <a id="play" class="button" hidden>Play</a>
+            <p id="state">Looking for a server…</p>
+        </div>
+        <div>
+            <h2>With the original game</h2>
+            <p>The launcher starts your own copy of <code>Tet4.exe</code> 1.3.4, unchanged.</p>
+            <a class="button" href="https://github.com/pie27182/tet-launch/releases/latest">Launcher for Windows</a>
+            <p>Both play in the same rooms, with the same account.</p>
+        </div>
+    </section>
+    <section id="servers" hidden>
+        <h2>Channels</h2>
+        <table><thead><tr><th>Channel<th>Server<th>Players<tbody></table>
+    </section>
+    <section id="ranks" hidden>
+        <h2>Rankings</h2>
+        <nav>
+            <button type="button" data-rank="rating">내공</button>
+            <button type="button" data-rank="marathon">Marathon</button>
+            <button type="button" data-rank="forty">40 Lines</button>
+            <button type="button" data-rank="ultra">Ultra</button>
+        </nav>
+        <table><thead><tbody></table>
+    </section>
+    <section>
+        <h2>No main server</h2>
+        <p>Every server has all players and all results, and is a channel of the game. If one goes, the others go on
+            with everything that you have. Anybody may read how it works and keep a copy:
+            <a href="https://github.com/pie27182/tet-pcbang">tet-pcbang</a>.</p>
+    </section>
+</main>
+</html>
