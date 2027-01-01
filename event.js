@@ -13,4 +13,4 @@ const box = make("ul", { className: "gifts" }, its.gifts.map((gift) => make("li"
         { disabled: gift.taken || me && its.days.length < gift.days, className: "green" }))));
 main.append(make("section", { className: "own" }, make("h2", {}, "Attendance Check"), make("p", {}, "Play just one game a day, and your attendance is checked by itself!")),
     box, make("h2", { className: "bar" }, `My Attendance in ${month(its.month)}`), days(its),
-    me ? "" : button("Log in to take part.", logIn, { className: "closed" }), note("A day begins at 6 o'clock in the morning, in Seoul."));
+    me ? "" : note("Log in to take part."), note("A day begins at 6 o'clock in the morning, in Seoul."));

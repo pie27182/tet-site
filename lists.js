@@ -1,13 +1,12 @@
 // What the rankings are made of: the box of who is logged in, the three best, and the list with its search.
 
 import { button, make, paging, table } from "./page.js";
-import { logIn } from "./frame.js";
 
 const ROWS = 10;
 
 /** The own place; what is in it only who is logged in sees. */
 export const own = (title, me, inside, closed = "Log in to see your ranking.") => make("section", { className: "own" }, make("h2", {}, title),
-    me ? inside : button(closed, logIn, { className: "closed" }));
+    me ? inside : make("p", {}, closed));
 
 /** The three best: [[picture, name, lines]]. */
 export const podium = (best) => make("ol", { className: "podium" }, best.map(([picture, name, ...lines], at) =>

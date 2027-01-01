@@ -87,7 +87,6 @@ header ul ul a[aria-current] { text-shadow: 0 0 6px #0071a2; }
 .channels h2 { height: 32px; }
 .channels > p { width: 106px; margin-top: 2px; color: #ffc1b3; font-size: 11px; line-height: 13px; }
 .areas { position: absolute; left: 140px; top: 5px; display: grid; grid-template-columns: repeat(3, 152px); gap: 6px; }
-.areas:hover { text-decoration: none; }
 .areas span { overflow: hidden; padding-left: 7px; color: #bfeaff; font-size: 10px; letter-spacing: -.3px; line-height: 21px; white-space: nowrap; }
 .areas span:nth-child(2) { color: #ddd0ff; } .areas span:nth-child(3) { color: #ffc1b3; }
 .areas b { color: #fff; font-size: 11px; }
@@ -99,7 +98,8 @@ header ul ul a[aria-current] { text-shadow: 0 0 6px #0071a2; }
 .channels h3 { position: absolute; left: 138px; top: 32px; font-size: 12px; }
 .list { position: absolute; left: 140px; top: 54px; display: grid; grid-template-columns: repeat(3, 152px); gap: 6px; max-height: 124px; overflow-y: auto; }
 .list button { display: flex; color: #fff; font-family: inherit; justify-content: space-between; align-items: center; height: 29px; padding: 0 8px; font-size: 11px; font-weight: 700; white-space: nowrap; background: var(--p-channel, #ff5d57) 0 0 / 100% 100%; }
-.list button:hover { text-decoration: none; background-image: var(--p-channel-on, none); }
+.list button:hover { text-decoration: none; }
+.list button:is(:hover, [aria-pressed="true"]) { background-image: var(--p-channel-on, none); background-color: #ffa814; }
 .list span { margin-left: 4px; color: #ffe3de; font-size: 10px; letter-spacing: -.3px; font-weight: 400; }
 .start { position: absolute; left: 11px; top: 86px; width: 112px; }
 .start button { width: 100%; height: 56px; color: #fff; font: 700 27px/54px var(--futura); text-shadow: 0 2px 2px #b45a00; background: var(--p-channel-on, #ffa814) 0 0 / 100% 100%; }
@@ -208,14 +208,7 @@ aside h2 { height: 65px; padding: 11px 13px; color: #fff; text-shadow: 1px 1px #
 aside li a { display: block; padding: 0 14px; font-size: 12px; line-height: 26px; }
 aside li a:hover { color: #000; text-decoration: none; }
 aside li a[aria-current] { font-weight: 700; background: var(--p-aside-on, #ffe62e) no-repeat; }
-.help { display: block; width: 164px; height: 59px; margin: 20px 5px; padding: 8px 4px 0 50px; font-size: 11px; line-height: 15px; background: var(--p-help, #ffe100) no-repeat; }
-.help b { display: block; font-size: 11px; letter-spacing: -.3px; white-space: pre-line; }
-.guide { position: absolute; right: 3px; top: 4px; width: 168px; height: 78px; color: #fff; font: 700 13px/68px var(--futura); text-align: center; background: var(--p-guide, #ff6a33) no-repeat; }
 main { position: relative; width: 630px; padding-bottom: 40px; }
-.path { position: absolute; right: 75px; top: 11px; color: #2386c4; font-size: 11px; }
-.path > * + *::before { content: ""; display: inline-block; width: 4px; height: 4px; margin: 0 7px 3px; background: var(--p-path-dot, #4a9fd0); }
-.path a:not([class]) { text-decoration: none; }
-.path > :last-child { color: var(--dark); }
 h1 { min-height: 64px; padding-top: 6px; color: #ffea1f; font: 700 31px/36px var(--futura); text-shadow: 1px 2px 2px #2f83ae; }
 h1 small { margin-left: 6px; color: #2f93c9; font-size: 10px; text-shadow: none; vertical-align: 13px; }
 h1:not(:has(+ .tabs)) { min-height: 104px; }
@@ -234,9 +227,7 @@ h1:not(:has(+ .tabs)) { min-height: 104px; }
 .pieces .own { background: none; }
 .own h2, .topic h2 { margin-bottom: 7px; color: var(--dark); font-size: 12px; line-height: 17px; }
 .own h2 small { float: right; font-size: 11px; font-weight: 400; }
-.own > p, .closed { display: block; width: 100%; min-height: 29px; padding: 5px 8px; color: #e2f7ff; line-height: 19px; text-align: center; }
-.closed { color: #00405f; }
-.closed:hover { color: #fff; }
+.own > p { display: block; width: 100%; min-height: 29px; padding: 5px 8px; color: #e2f7ff; line-height: 19px; text-align: center; }
 .own p a { text-decoration: underline; }
 .own dl { display: flex; }
 .own dl div { flex: 1; padding: 5px 9px; }
@@ -492,7 +483,6 @@ body > footer { position: relative; width: 960px; margin: 0 auto; padding: 24px 
     aside { position: static; width: auto; min-height: 0; margin: 0 -10px 10px; background: #ffd100; }
     aside ul { display: flex; flex-wrap: wrap; }
     aside li a { border: 0; line-height: 32px; } aside h2 { height: auto; padding: 7px 13px; }
-    .help, .guide, .path { display: none; }
     body > footer { padding: 20px 10px; }
     h1:nth-child(n) { min-height: 50px; }
 }

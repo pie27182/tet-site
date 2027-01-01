@@ -1,6 +1,6 @@
 // The battle of the schools: this month, the hall of fame, and the own school.
 
-import { $, KINDS, button, calendar, choices, date, link, make, month, note, number, popup, schoolsOf, table, trying } from "./page.js";
+import { $, KINDS, button, calendar, choices, date, make, month, note, number, popup, schoolsOf, table, trying } from "./page.js";
 import "./frame.js";
 import { own, podium, ranked } from "./lists.js";
 import { site } from "./server.js";
@@ -13,7 +13,7 @@ const inside = (one) => make("a", { className: "view", href: `rankinschool.html?
 const pages = {
     schoolrank() {
         const all = schoolsOf(ranks.schools, me?.school.kind), at = all.findIndex((one) => one.name === me?.school.name);
-        const mine = me && (at < 0 ? make("p", {}, me.school.name || link("Register your school to take part.", "register.html"))
+        const mine = me && (at < 0 ? make("p", {}, me.school.name || "Register in My School to take part.")
             : make("dl", {}, [["School", me.school.name], ["Rank", `No. ${at + 1}`], ["School rating", number(all[at].points, 2)], ["My rank in it", me.school.rank ? `No. ${me.school.rank}` : "–"]]
                 .map(([name, value]) => make("div", {}, make("dt", {}, name), make("dd", {}, value)))));
         const show = (at) => {

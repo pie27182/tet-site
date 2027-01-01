@@ -39,11 +39,10 @@ async function start() {
     if (!me) return main.append(make("p", { className: "nothing" }, "Log in on the site to see this."));
     const { player } = await server.ask("player", { name }), views = [() => basic(player), items], own = name === me.name;
     const show = (at) => place.replaceChildren(...views[at]());
-    const first = own && asked.get("tab") === "items" ? 1 : 0;
     document.title = `${name} - Tetris`;
     main.append(make("h1", {}, own ? "My Info" : "Player Info"), make("div", { className: "name-bar" }, grade(player.grade), make("b", {}, name),
-        own ? choices(["Basic", "Items"], show, first, "tabs") : ""), place);
-    show(first);
+        own ? choices(["Basic", "Items"], show, 0, "tabs") : ""), place);
+    show(0);
 }
 await start().catch((wrong) => main.append(make("p", { className: "wrong" }, wrong.message)));
 main.append(make("p", { className: "close" }, make("button", { onclick: () => close() }, "Close")));

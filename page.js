@@ -33,13 +33,14 @@ export function table(heads, rows, nothing = "There is nothing yet.") {
     return make("table", {}, make("thead", {}, line("th")(heads)), make("tbody", {}, body));
 }
 
-/** First, Prev 10, 1 | 2 | 3, Next 10, Last. */
+/** First, Prev 10, 11 | 12 | 13, Next 10, Last: those that lead to another page. */
 export function paging(pages, page, go) {
-    const first = page - (page - 1) % 10, to = (text, at) => button(text, () => go(at), { disabled: at < 1 || at > pages || at === page });
-    return make("nav", { className: "paging" }, to("« First", 1), to("‹ Prev 10", first - 1),
+    if (pages < 2) return "";
+    const first = page - (page - 1) % 10, to = (text, at) => button(text, () => go(at));
+    return make("nav", { className: "paging" }, first > 1 ? [to("« First", 1), to("‹ Prev 10", first - 1)] : [],
         Array.from({ length: Math.min(10, pages - first + 1) }, (_, at) => at + first).map((at) =>
             button(at, () => go(at), { className: "number", ariaCurrent: at === page ? "page" : null })),
-        to("Next 10 ›", first + 10), to("Last »", pages));
+        first + 10 <= pages ? [to("Next 10 ›", first + 10), to("Last »", pages)] : []);
 }
 
 /** Runs what a button or a form does, and tells in it what is wrong. */
