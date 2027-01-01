@@ -33,7 +33,7 @@ function topic({ post, replies }) {
             ? trying(place, async () => topic(await server.ask("like", { id: post.id }))) : logIn, { disabled: post.liked }), erase(post, () => location.href = here), link("List", here, { className: "button" }))),
         make("h3", {}, `Comments ${replies.length}`), make("ul", {}, replies.map((reply) =>
             make("li", {}, make("b", {}, reply.author), make("span", { className: "text" }, reply.text), make("time", {}, date(reply.time)), erase(reply, again)))),
-        me ? form([text(2)], "Comment", async (fields) => topic(await server.ask("reply", { id: post.id, ...fields }))) : button("Log in to comment.", logIn, { className: "closed" }));
+        me ? form([text(2)], "Comment", async (fields) => topic(await server.ask("reply", { id: post.id, ...fields }))) : note("Log in to comment."));
 }
 
 async function start() {

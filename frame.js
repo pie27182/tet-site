@@ -11,7 +11,7 @@ const MENU = {
     "TETRIS ZONE": [["Notice", "", { notice: "" }], ["Event", "", { event: "" }],
                     ["Community", "", { freeboard: "Free Board", best: "Best", friend: "Find Friends" }], ["Poll", "", { poll: "" }]],
     "GAME GUIDE": [["Controls", "GAME CONTROL", { control: "" }], ["Game Mode", "", { multi: "Multi Mode", single: "Single Mode" }],
-                   ["Rating & Grade", "", { exgrade: "" }], ["Download", "", { download: "" }]],
+                   ["Rating & Grade", "", { exgrade: "" }]],
     "RANKING": [["School Battle", "SCHOOL RANKING", { schoolrank: "This Month", honor: "Hall of Fame", register: "My School", intro: "About" }],
                 ["Game Ranking", "", { multirank: "Multi Ranking", singlerank: "Single Ranking" }],
                 ["Unusual Ranking", "", { unusual: "" }]],
@@ -19,7 +19,8 @@ const MENU = {
     "HELP DESK": [["FAQ", "", { faq: "" }]],
 };
 const main = $("main"), here = main.id;
-const [section, page] = Object.entries(MENU).flatMap(([name, pages]) => pages.filter((each) => here in each[2]).map((each) => [name, each]))[0] ?? [];
+const [section, page] = Object.entries(MENU).flatMap(([name, pages]) => pages.filter((each) => here in each[2]).map((each) => [name, each]))[0]
+    ?? (here === "download" ? ["GAME GUIDE", ["Download", "", { download: "" }]] : []);     // to which every page has its own button
 const first = (tabs) => `${Object.keys(tabs)[0]}.html`;
 const items = (pages) => make("ul", {}, pages.map((each) =>
     make("li", {}, link(each[0], first(each[2]), { ariaCurrent: each === page ? "page" : null }))));
@@ -45,13 +46,13 @@ function menu() {
         make("nav", { onpointerleave: (event) => event.pointerType === "mouse" && open() }, make("ul", {}, headings)), here === "home" ? falling() : sides()));
 }
 
-/** Into the game. Who has not logged in does that first; 0 is any channel. */
-let wanted = null;
-async function play(channel) {
+/** Into the game. Who has not logged in does that first. */
+let channel = 0, waiting = false;       // the channel chosen, 0 for any; whether the login goes on into the game
+async function play() {
     const { server, me } = await site;
     if (!server) throw new Error("no server answers now");
     if (!me && !server.session) {
-        wanted = channel;
+        waiting = true;
         return logIn();
     }
     const { name, ticket } = await server.ask("play");
@@ -80,8 +81,8 @@ function login() {
             }
             throw wrong;
         }
-        if (wanted === null) location.reload();
-        else await play(wanted);
+        if (waiting) await play();
+        else location.reload();
     });
     return form;
 }
@@ -109,10 +110,10 @@ function member(me, server) {
             server.keep("");
             location.reload();
         }, { className: "out" }),
-        make("p", { className: "buttons" }, link("My info", "myinfo.html", { onclick: popup }), link("My items", "myinfo.html?tab=items", { onclick: popup })),
+        make("p", { className: "buttons" }, link("My info", "myinfo.html", { onclick: popup })),
         make("p", {}, grade(me.grade), " ", make("b", {}, number(me.rating))),
         info("Record ", `${number(me.wins)}W ${number(me.losses)}L`),
-        make("p", { className: "school" }, "My school ", link(me.school.name || "Register", "register.html")),
+        make("p", { className: "school" }, "My school ", make("b", {}, me.school.name || "–")),
         make("details", { className: "present" },
             make("summary", {}, `Attendance (${month(me.attendance.month)}): ${me.attendance.days.length}`), days(me.attendance))];
 }
@@ -124,10 +125,10 @@ const STEPS = GRADES.filter(([, name]) => /^God|[^23]$/.test(name)).map(([, name
 function band() {
     const member = make("section", { className: "login" }, make("h2", { className: "pictured" }, "TETRIS MEMBERSHIP"), login());
     const list = make("div", { className: "list" });
-    const start = make("div", { className: "start" }, button("PLAY", (event) => trying(start, () => play(0))(event)));
-    const channels = make("section", { className: "channels" }, make("h2", { className: "pictured" }, "SELECT\nCHANNEL"), make("p", {}, "Choose a channel to enter the game."), start,
+    const start = make("div", { className: "start" }, button("PLAY", (event) => trying(start, play)(event)));
+    const channels = make("section", { className: "channels" }, make("h2", { className: "pictured" }, "SELECT\nCHANNEL"), make("p", {}, "Choose a channel and press PLAY."), start,
         here === "home" ? make("a", { className: "steps", href: "exgrade.html" }, make("b", {}, "My grade?"), make("i", { className: "reached" }), make("ol", {}, STEPS.map(([name]) => make("li", {}, name)))) : null,
-        make("a", { className: "areas", href: "exgrade.html" }, AREAS.map(([name, grades]) =>
+        make("p", { className: "areas" }, AREAS.map(([name, grades]) =>
             make("span", {}, make("b", {}, name), ` ${grades}`))),
         make("h3", {}, "All grades area"), list);
     return [make("div", { className: "band" }, make("div", { className: "inside" }, member, channels,
@@ -143,18 +144,20 @@ if (here !== "home") {
     const columns = make("div", { className: "columns inside" });
     main.before(columns);
     columns.append(
-        make("aside", {}, make("h2", {}, section), items(MENU[section]),
-             make("a", { className: "help", href: "faq.html" }, make("b", {}, "Tetris\ndoes not start?"), "See the solution")),
-        main, make("a", { className: "guide pictured", href: "control.html" }, "TETRIS GUIDE"));
-    main.prepend(make("p", { className: "path" }, link("HOME", "index.html"), make("span", {}, section), make("span", {}, name)),
-        make("h1", {}, name, make("small", {}, caption)),
+        make("aside", {}, make("h2", {}, section), MENU[section].length > 1 ? items(MENU[section]) : ""), main);
+    main.prepend(make("h1", {}, name, make("small", {}, caption)),
         names.length > 1 ? make("nav", { className: "tabs" }, names.map(([file, text]) =>
             link(text, `${file}.html`, { ariaCurrent: file === here ? "page" : null }))) : "");
 }
 
 site.then(({ server, ranks, me }) => {
-    list.append(...ranks.channels.map(({ number: its, players }) =>
-        make("button", { type: "button", onclick: trying(list, () => play(its)) }, `Free channel ${its}`, make("span", {}, `${players} playing`))),
+    const choose = (its) => {
+        channel = its === channel ? 0 : its;
+        channels.forEach((each, at) => each.setAttribute("aria-pressed", ranks.channels[at].number === channel));
+    };
+    const channels = ranks.channels.map(({ number: its, players }) =>
+        make("button", { type: "button", ariaPressed: "false", onclick: () => choose(its) }, `Free channel ${its}`, make("span", {}, `${players} playing`)));
+    list.append(...channels,
         ...server ? [] : [make("p", {}, "No server answers now. Try again later.")]);
     if (me) {
         box.replaceChildren(...member(me, server));

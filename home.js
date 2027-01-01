@@ -85,6 +85,6 @@ function news(server) {
 const { server, ranks, me } = await site;
 const polls = server ? (await server.ask("polls").catch(() => ({ polls: [] }))).polls : [];
 $("main").append(make("div", { className: "blue" }, blue(me, ranks)), make("div", { className: "cards" }, news(server), ranking(ranks),
-    card("vote", title("POLL"), more("poll.html", "All polls"), polls.length ? question(polls[0], server) : make("p", {}, "There is no poll yet.")),
+    card("vote", title("POLL"), polls.length ? question(polls[0], server) : make("p", {}, "There is no poll yet.")),
     card("tip", title("TETRIS TIP"), make("i", { className: "spin" }), make("h3", {}, "T-Spin"),
         make("p", {}, "Turn a T-shaped tetrimino at the last moment, and it goes into the gap!"))));
