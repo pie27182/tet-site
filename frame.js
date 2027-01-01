@@ -1,7 +1,7 @@
 // What is around every page: the menu, the red band with the login and the channels, the yellow column, the footer.
 
 import { $, button, calendar, grade, link, make, month, number, popup, trying } from "./page.js";
-import { dots, medal, stack } from "./pictures.js";
+import { blocks, dots, medal, picture } from "./pictures.js";
 import { site } from "./server.js";
 
 /** The menu: of each page its name, what the original wrote beside it, and its tabs. */
@@ -9,7 +9,7 @@ const MENU = {
     "TETRIS ZONE": [["Notice", "", { notice: "" }], ["Event", "", { event: "" }],
                     ["Community", "", { freeboard: "Free Board", best: "Best", friend: "Find Friends" }], ["Poll", "", { poll: "" }]],
     "GAME GUIDE": [["Controls", "GAME CONTROL", { control: "" }], ["Game Mode", "", { multi: "Multi Mode", single: "Single Mode" }],
-                   ["Rating & Grade", "EXPERIENCE POINT AND GRADE", { exgrade: "" }], ["Download", "", { download: "" }]],
+                   ["Rating & Grade", "", { exgrade: "" }], ["Download", "", { download: "" }]],
     "RANKING": [["School Battle", "SCHOOL RANKING", { schoolrank: "This Month", honor: "Hall of Fame", register: "My School", intro: "About" }],
                 ["Game Ranking", "", { multirank: "Multi Ranking", singlerank: "Single Ranking" }],
                 ["Unusual Ranking", "", { unusual: "" }]],
@@ -43,8 +43,8 @@ function menu() {
     addEventListener("keydown", (event) => event.key === "Escape" && open());
     addEventListener("click", (event) => event.target.closest("header") || open());
     return make("header", {}, make("div", { className: "inside" },
-        make("a", { className: "logo", href: "index.html", ariaLabel: "Tetris" }, [..."TETRIS"].map((letter) => make("span", {}, letter))),
-        make("nav", { onpointerleave: (event) => event.pointerType === "mouse" && open() }, make("ul", {}, headings))), here === "home" ? stack(LANDSCAPE, "stack") : null);
+        make("a", { className: "logo", href: "index.html", ariaLabel: "Tetris" }, picture("logo", "", "TETRIS")),
+        make("nav", { onpointerleave: (event) => event.pointerType === "mouse" && open() }, make("ul", {}, headings))), here === "home" ? blocks(LANDSCAPE, "stack") : null);
 }
 
 function login() {
@@ -102,7 +102,7 @@ function band() {
             make("span", {}, make("b", {}, name), ` ${grades}`, make("i", {}, medals.map((rating) => medal(rating)))))),
         make("h3", {}, "All grades area"), list);
     return [make("div", { className: "band" }, make("div", { className: "inside" }, member, channels,
-        make("a", { className: "promo", href: "download.html" }, dots("piece"), make("b", {}, "TETRIS\nfor Windows"), make("span", {}, "Download")))), member, list];
+        make("a", { className: "promo", href: "download.html" }, picture("site/season2", "", "TETRIS SEASON 2"), make("b", {}, "for Windows"), make("span", {}, "Download")))), member, list];
 }
 
 const [red, box, list] = band();
