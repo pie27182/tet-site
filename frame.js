@@ -46,15 +46,10 @@ function menu() {
         make("nav", { onpointerleave: (event) => event.pointerType === "mouse" && open() }, make("ul", {}, headings)), here === "home" ? falling() : sides()));
 }
 
-/** Into the game. Who has not logged in does that first. */
-let channel = 0, waiting = false;       // the channel chosen, 0 for any; whether the login goes on into the game
+/** Into the game, for who has logged in. */
+let channel = 0;        // the one chosen, 0 for any
 async function play() {
-    const { server, me } = await site;
-    if (!server) throw new Error("no server answers now");
-    if (!me && !server.session) {
-        waiting = true;
-        return logIn();
-    }
+    const { server } = await site;
     const { name, ticket } = await server.ask("play");
     location.href = `${new URL("/play/", server.address)}#${new URLSearchParams({ name, ticket, channel })}`;
 }
@@ -81,8 +76,7 @@ function login() {
             }
             throw wrong;
         }
-        if (waiting) await play();
-        else location.reload();
+        location.reload();
     });
     return form;
 }
@@ -125,8 +119,7 @@ const STEPS = GRADES.filter(([, name]) => /^God|[^23]$/.test(name)).map(([, name
 function band() {
     const member = make("section", { className: "login" }, make("h2", { className: "pictured" }, "TETRIS MEMBERSHIP"), login());
     const list = make("div", { className: "list" });
-    const start = make("div", { className: "start" }, button("PLAY", (event) => trying(start, play)(event)));
-    const channels = make("section", { className: "channels" }, make("h2", { className: "pictured" }, "SELECT\nCHANNEL"), make("p", {}, "Choose a channel and press PLAY."), start,
+    const channels = make("section", { className: "channels" }, make("h2", { className: "pictured" }, "SELECT\nCHANNEL"), make("p", {}, "Log in to play."),
         here === "home" ? make("a", { className: "steps", href: "exgrade.html" }, make("b", {}, "My grade?"), make("i", { className: "reached" }), make("ol", {}, STEPS.map(([name]) => make("li", {}, name)))) : null,
         make("p", { className: "areas" }, AREAS.map(([name, grades]) =>
             make("span", {}, make("b", {}, name), ` ${grades}`))),
@@ -156,11 +149,14 @@ site.then(({ server, ranks, me }) => {
         channels.forEach((each, at) => each.setAttribute("aria-pressed", ranks.channels[at].number === channel));
     };
     const channels = ranks.channels.map(({ number: its, players }) =>
-        make("button", { type: "button", ariaPressed: "false", onclick: () => choose(its) }, `Free channel ${its}`, make("span", {}, `${players} playing`)));
+        make("button", { type: "button", ariaPressed: "false", disabled: !me, onclick: () => choose(its) }, `Free channel ${its}`, make("span", {}, `${players} playing`)));
     list.append(...channels,
         ...server ? [] : [make("p", {}, "No server answers now. Try again later.")]);
     if (me) {
         box.replaceChildren(...member(me, server));
+        const start = make("div", { className: "start" });
+        start.append(button("PLAY", trying(start, play)));
+        $(".channels > p").replaceWith(make("p", {}, "Choose a channel and press PLAY."), start);
         $(".steps .reached")?.style.setProperty("--steps", 1 + STEPS.findLastIndex(([, least]) => least <= me.rating));
     }
 });
