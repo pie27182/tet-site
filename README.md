@@ -1,10 +1,20 @@
 # tet-site
 
 집: the web site for players of Hangame Tetris, in the look of the original's Season 2: a button to play in the browser,
-the launcher, the channels, the rankings of 내공 and of the three Single Modes, and the guide to the game. Plain HTML,
-CSS and JavaScript, nothing to build. The pictures are drawn here, none is the original's.
+the launcher, the channels, the rankings, and the guide to the game. Who logs in with the account of the game has a page
+with attendance, family and things, enters a school, writes on the boards and votes. Plain HTML, CSS and JavaScript,
+nothing to build. The pictures are drawn here, none is the original's.
 
-All pages are in `index.html`, and the part of the address after `#` says which one is shown.
+All pages are in `index.html`, and the part of the address after `#` says which one is shown. To add one, write an `<article id="...">` and a link in the menu. The servers fill these:
+
+| | |
+|---|---|
+| `<section class="ranks" data-ranks="daily wins" data-most="5">` | rankings, a tab for each: `ranks.js` |
+| `<div data-board="free" data-most="5">` | a board, or only its newest titles: `boards.js` |
+| `<div class="polls">` | the polls: `boards.js` |
+| `#me`, `#member` | the own page and the login: `me.js` |
+
+`server.js` asks the servers, `page.js` has what all need, and `site.js` starts it.
 
 ## Put it on the web
 
@@ -30,7 +40,7 @@ certificate:
         charset utf-8;
     }
 
-Hosting that takes only files gets `index.html`, `style.css`, `site.js`, `servers.txt` and the two `.svg`. On GitHub it
+Hosting that takes only files gets `index.html`, `style.css`, `servers.txt`, the `.js` and the `.svg`. On GitHub it
 is Settings → Pages → Deploy from a branch → `main`, `/ (root)`. To see it on your own computer:
 `python3 -m http.server`, then http://localhost:8000.
 
@@ -48,8 +58,9 @@ open to the outside. With nginx and certbot as above, both use the same certific
 The line in `servers.txt` is then `https://example.org:8080`. The server has to be allowed to read the two files, and
 reads them when it starts: start it again when certbot has renewed them.
 
-The page asks the first server that is there for `/ranks.json`, which [tet-gate] makes of the records that all servers
-have. So it says the same whichever answers, and there can be as many copies of this site as one likes.
+The page asks the first server that is there, which has the records of all. So it says the same whichever answers, and
+there can be as many copies of this site as one likes. A login is good for one server, for a week: if that one is gone,
+log in again at the next. News and polls come from the operator of a server, see [tet-gate].
 
     node --test                     Node 22, no packages
 

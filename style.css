@@ -14,7 +14,7 @@ header, .wide, main, footer { width: min(var(--wide), 100% - 2rem); margin: 0 au
 /* The menu */
 header { display: flex; gap: 1.5rem; padding: 1.5rem 0; }
 .logo { flex: 0 0 10.5rem; color: #fff; font-size: 2.6rem; font-weight: 700; text-decoration: none; text-shadow: 0 2px 0 #0b7fb4; }
-header nav { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1rem; }
+header nav { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 1rem .5rem; }
 header h2 { font-size: .95rem; margin-bottom: .4rem; }
 header nav a { display: block; padding: .1rem 0; text-decoration: none; }
 header nav a:hover, header nav a[aria-current] { text-decoration: underline; }
@@ -27,8 +27,9 @@ header nav a[aria-current] { font-weight: 700; }
 .member { margin: 1.5rem 0 -1.5rem; padding: .9rem; border-bottom: 3px solid #b3221d;
     background: linear-gradient(135deg, #e03c35 50%, var(--red) 50%); }
 .member h2, .welcome h2 { font-size: 1.15rem; }
-.benefit { margin: 0; padding: .6rem; background: #6c46c4; border: 1px solid #a586e9; }
-.benefit b { display: block; }
+.member form { display: grid; gap: .4rem; margin-bottom: .6rem; }
+.member input { width: 100%; }
+.member p { margin-bottom: .5rem; }
 .play { display: grid; place-content: center; justify-items: center; padding: 1.5rem; text-align: center; font-weight: 700; }
 .play p { max-width: 30rem; margin: .5rem 0 0; padding: .1rem .6rem; background: var(--red); }
 .start { padding: .9rem 3rem; border: 1px solid #a36c00; border-radius: .3rem; color: #5a2d00; font-size: 1.7rem; font-weight: 700;
@@ -48,7 +49,7 @@ main:has(> #home:target) > aside { display: none; }
 .welcome { display: grid; grid-template-columns: 12.5rem 1fr 12.5rem; border: 1px solid #007db4; border-top-color: #00b1ef;
     color: #fff; background: #0077aa; margin-bottom: .75rem; }
 .welcome section { padding: .9rem; min-height: 11rem; background: url(blocks.svg) no-repeat .8rem bottom; }
-.welcome section:nth-child(2) { border: solid #1396cf; border-width: 0 1px; padding-bottom: 4.5rem; }
+.welcome section:nth-child(2) { border: solid #1396cf; border-width: 0 1px; background: none; }
 .welcome a, .welcome th { color: #fff; }
 .welcome :is(th, td) { border-color: #1396cf; }
 .count { font-size: 3.5rem; font-weight: 700; }
@@ -100,8 +101,33 @@ kbd { display: inline-block; min-width: 1.7rem; padding: .05rem .4rem; border: 1
     text-decoration: none; cursor: pointer; background: linear-gradient(#a3e1fa, #6bc5ec); }
 .button:hover, button:hover { background: #d3f2ff; }
 button[aria-pressed=true] { background: #00699c; color: #fff; }
-.ranks nav { display: flex; flex-wrap: wrap; gap: 1px; margin-bottom: .75rem; }
-.ranks input { width: 12rem; max-width: 100%; margin: 0 0 .75rem .5rem; padding: .3rem .5rem; border: 1px solid #0c6a93; background: #e9f8fe; color: inherit; font: inherit; }
+button:disabled { opacity: .55; cursor: default; }
+.link { padding: 0; border: 0; background: none; color: inherit; font-weight: inherit; text-align: left; text-decoration: underline; }
+.link:hover { background: none; }
+nav:not(header nav) { display: flex; flex-wrap: wrap; gap: 1px; margin-bottom: .75rem; }
+input, textarea, select { padding: .35rem .5rem; border: 1px solid #0c6a93; background: #e9f8fe; color: var(--ink); font: inherit; }
+.ranks input { width: 12rem; max-width: 100%; margin: 0 0 .75rem .5rem; }
+
+/* What players write */
+.write { display: grid; justify-items: start; gap: .5rem; margin: 1rem 0; }
+.write :is(input, textarea) { width: 100%; }
+.post { margin: .75rem 0; padding: .75rem; background: #d5f0fb; overflow-wrap: anywhere; }
+article .post h2 { margin-top: 0 !important; }
+.text { white-space: pre-line; }
+.by { font-size: .85rem; }
+.wrong { padding: .4rem .6rem; background: #fff; color: #a8130d; font-weight: 700; }
+.poll h3 { margin: 0 0 .3rem; font-size: 1rem; }
+.poll { margin-bottom: 1.25rem; }
+.poll div { margin-bottom: .3rem; }
+.poll meter { width: 6rem; margin-left: .5rem; vertical-align: middle; }
+
+/* My page */
+.calendar { display: grid; grid-template-columns: repeat(7, 2.4rem); gap: 2px; padding: 0; list-style: none; }
+.calendar li { margin: 0; padding: .35rem; background: #a6ddf3; text-align: center; }
+.calendar .there { background: #ffd100; color: #4a3000; font-weight: 700; }
+#me section > button { margin: 0 .3rem .3rem 0; }
+td svg { display: block; width: 6rem; height: 1.5rem; }
+polyline { fill: none; stroke: #d9322b; stroke-width: 2; stroke-linejoin: round; }
 .side { display: grid; grid-template-columns: auto 1fr; gap: 0 .6rem; align-content: start; }
 .side h2 { grid-column: 1 / -1; }
 .side nav { flex-direction: column; flex-wrap: nowrap; }
@@ -123,6 +149,6 @@ footer { padding: 2.5rem 0; font-size: .85rem; text-align: center; }
     main, .cards, .band .wide, .welcome { grid-template-columns: 1fr; }
     article:not(#home) { scroll-margin-top: 1rem; }
     .member { margin: 1rem 0 0; }
-    .welcome section { min-height: 0; padding-bottom: .9rem; background: none; }
-    .welcome section:nth-child(2) { border-width: 1px 0; padding-bottom: .9rem; }
+    .welcome section { min-height: 0; background: none; }
+    .welcome section:nth-child(2) { border-width: 1px 0; }
 }

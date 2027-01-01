@@ -12,18 +12,23 @@
     <a class="logo" href="#home">PC방</a>
     <nav aria-label="Pages">
         <div><h2>Zone</h2>
-            <a href="#home">Home</a><a href="#channels">Channels</a><a href="#guilds">Guilds and friends</a>
-            <a href="#network">No main server</a></div>
+            <a href="#news">News</a><a href="#free">Free board</a><a href="#best">Best</a>
+            <a href="#friends">Find friends</a><a href="#polls">Polls</a><a href="#channels">Channels</a>
+            <a href="#guilds">Guilds and friends</a><a href="#network">No main server</a></div>
         <div><h2>Game guide</h2>
             <a href="#about">What is it?</a><a href="#keys">Keys</a><a href="#modes">Game modes</a>
             <a href="#items">Items</a><a href="#grades">내공 and grades</a><a href="#tips">Tips</a>
             <a href="#download">Download</a></div>
         <div><h2>Ranking</h2>
-            <a href="#multi">Multiplayer</a><a href="#single">Single Mode</a></div>
+            <a href="#multi">Multiplayer</a><a href="#daily">Today</a><a href="#figures">Speed, attack, wins</a>
+            <a href="#single">Single Mode</a></div>
+        <div><h2>Schools</h2>
+            <a href="#school">This month</a><a href="#hall">Hall of fame</a><a href="#me">Enter yours</a>
+            <a href="#schools">How it works</a></div>
         <div><h2>Item shop</h2>
             <a href="#shop">What TP buys</a><a href="#cube">Happy Cube</a></div>
         <div><h2>Help</h2>
-            <a href="#faq">Questions</a><a href="https://github.com/pie27182/tet-pcbang">Source code</a></div>
+            <a href="#me">My page</a><a href="#faq">Questions</a><a href="https://github.com/pie27182/tet-pcbang">Source code</a></div>
     </nav>
 </header>
 
@@ -31,8 +36,7 @@
     <div class="wide">
         <section class="member">
             <h2>Membership</h2>
-            <p>One account for every channel, in the browser and in the original game.</p>
-            <p class="benefit"><b>Free</b> Nothing here costs money. A new player starts with 1,000 TP.</p>
+            <div id="member" class="live">One account for every channel, in the browser and in the original game.</div>
         </section>
         <section class="play">
             <a id="play" class="start" hidden>Game start</a>
@@ -48,42 +52,37 @@
         <div class="welcome">
             <section>
                 <h2>Welcome!</h2>
-                <p>Season 2 as it was in January 2012: the same rooms, rules, items and grades.</p>
+                <p>The rooms, rules, items and grades of January 2012. Nothing here costs money, and a new player starts
+                    with 1,000 TP.</p>
+            </section>
+            <section class="ranks" data-ranks="attack speed wins" data-most="3">
+                <h2>The fastest <a class="more" href="#figures" aria-label="The whole ranking">+</a></h2>
             </section>
             <section>
-                <h2>Channels <a class="more" href="#channels" aria-label="More about channels">+</a></h2>
-                <div class="channels"></div>
-            </section>
-            <section>
-                <h2>Players now</h2>
+                <h2>Players now <a class="more" href="#channels" aria-label="The channels">+</a></h2>
                 <p class="count">–</p>
             </section>
         </div>
         <div class="cards">
             <section>
-                <h2>Happy Cube <a class="more" href="#cube" aria-label="More about Happy Cubes">+</a></h2>
-                <p class="strip">A cube may fall in any game.</p>
-                <p>A hammer from the shop opens it. The prize waits in your gift box.</p>
+                <h2>Attendance <a class="more" href="#me" aria-label="Your attendance">+</a></h2>
+                <p class="strip">One game a day is enough.</p>
+                <p>10, 20 and 28 days in a month bring a title and emblems, ten games a T-stamp.</p>
+                <a class="button" href="#me">My page</a>
             </section>
             <section>
                 <h2>Story <a class="more" href="#about" aria-label="More about the game">+</a></h2>
                 <p class="strip">The original game is back</p>
-                <p>Hangame closed it long ago. Players have rebuilt the server from the original client, which runs
+                <p>Hangame closed it in 2013. Players have rebuilt the server from the original client, which runs
                     unchanged, and made a second client for browsers.</p>
                 <a class="button" href="#about">Read more</a>
             </section>
-            <section class="ranks side" data-ranks="rating marathon forty ultra" data-most="5">
+            <section class="ranks side" data-ranks="all daily rating marathon" data-most="5">
                 <h2>Ranking <a class="more" href="#multi" aria-label="The whole ranking">+</a></h2>
             </section>
             <section>
-                <h2>Guide <a class="more" href="#modes" aria-label="More of the guide">+</a></h2>
-                <ul>
-                    <li><a href="#keys">Keys and number pad</a>
-                    <li><a href="#modes">Five ways to play together</a>
-                    <li><a href="#items">All 23 items</a>
-                    <li><a href="#grades">From 초보 to 절대신</a>
-                    <li><a href="#faq">The game does not start?</a>
-                </ul>
+                <h2>News <a class="more" href="#news" aria-label="All news">+</a></h2>
+                <div data-board="news" data-most="5"></div>
             </section>
             <section>
                 <h2>Item shop <a class="more" href="#shop" aria-label="More about the shop">+</a></h2>
@@ -95,19 +94,12 @@
                 </dl>
             </section>
             <section>
-                <h2>Single Mode <a class="more" href="#single" aria-label="The ranking of Single Mode">+</a></h2>
-                <p class="strip">Three modes, three rankings</p>
-                <dl>
-                    <dt>Marathon<dd>150 lines, best score
-                    <dt>40 Lines<dd>best time
-                    <dt>Ultra<dd>2 minutes, best score
-                </dl>
+                <h2>Free board <a class="more" href="#free" aria-label="The whole board">+</a></h2>
+                <div data-board="free" data-most="6"></div>
             </section>
             <section>
-                <h2>Grades <a class="more" href="#grades" aria-label="More about grades">+</a></h2>
-                <p class="strip">26 grades, by your 내공</p>
-                <p>Up to 고수 nobody loses 내공. From 영웅 the last place does, and from 패왕 every game gives and
-                    takes.</p>
+                <h2>Poll <a class="more" href="#polls" aria-label="All polls">+</a></h2>
+                <div class="polls" data-most="1"></div>
             </section>
             <section>
                 <h2>Tip <a class="more" href="#tips" aria-label="More tips">+</a></h2>
@@ -123,11 +115,43 @@
         </div>
     </article>
 
+    <article id="news">
+        <h1>공지사항 <small>News</small></h1>
+        <div data-board="news"></div>
+    </article>
+
+    <article id="free">
+        <h1>자유게시판 <small>Free board</small></h1>
+        <div data-board="free"></div>
+    </article>
+
+    <article id="best">
+        <h1>베스트 <small>Best: posts with three likes or more</small></h1>
+        <div data-board="best"></div>
+    </article>
+
+    <article id="friends">
+        <h1>친구찾기 <small>Find friends</small></h1>
+        <p>Look for old friends, and for new ones to play with. Tell what your guild is like. Write no real names and no
+            telephone numbers.</p>
+        <div data-board="friends"></div>
+    </article>
+
+    <article id="polls">
+        <h1>POLL <small>Polls</small></h1>
+        <div class="polls"></div>
+    </article>
+
+    <article id="me">
+        <h1>내 정보 <small>My page</small></h1>
+        <div class="live"></div>
+    </article>
+
     <article id="channels">
         <h1>채널 <small>Channels</small></h1>
         <p>Each server is a channel of the game, with 100 rooms of up to six players. Choose any: your account, your
             내공 and your things are the same in all of them.</p>
-        <div class="channels"></div>
+        <div class="list"></div>
         <p class="state"></p>
     </article>
 
@@ -138,7 +162,7 @@
             the lobby and have a chat of their own.</p>
         <h2>Friends</h2>
         <p>Ask another player in the game. Friends see each other in the lobby, whisper across channels, and can enter
-            a friends' room.</p>
+            a friends' room. <a href="#me">Your page</a> compares you with them.</p>
     </article>
 
     <article id="network">
@@ -160,8 +184,10 @@
                 Twelve pieces are too many, so he takes seven pieces of four squares. The name has the Greek word for
                 four in it.
             <dt>1989<dd>The Game Boy brings it to the whole world.
-            <dt>2011<dd>Hangame's version for Windows begins its Season 2 on 19 November, with TP, Happy Cubes,
-                emblems and titles.
+            <dt>2008<dd>Hangame opens its version for Windows on 23 October, with the family and, from March 2009 on, the
+                schools.
+            <dt>2009<dd>Season 2 comes in November: the painting mode, seven more items, TP, Happy Cubes, emblems and
+                titles.
             <dt>2012<dd>Client 1.3.4, of 17 January. It is the one that is played here.
         </dl>
     </article>
@@ -323,6 +349,49 @@
     <article id="multi">
         <h1>멀티랭킹 <small>Multiplayer ranking</small></h1>
         <section class="ranks" data-ranks="rating"></section>
+    </article>
+
+    <article id="daily">
+        <h1>일일랭킹 <small>Today's ranking</small></h1>
+        <p>The 내공 won since six in the morning in Seoul.</p>
+        <section class="ranks" data-ranks="daily"></section>
+    </article>
+
+    <article id="figures">
+        <h1>이색랭킹 <small>Speed, attack, wins</small></h1>
+        <p>평속 is the lines that a player clears in a minute, 공속 those that it sends, on average over games without
+            items.</p>
+        <section class="ranks" data-ranks="attack speed wins"></section>
+    </article>
+
+    <article id="school">
+        <h1>학교대항전 <small>Schools, <span class="month"></span></small></h1>
+        <p>Click a school to see the ranking of its players.</p>
+        <section class="ranks" data-ranks="all elementary middle high university"></section>
+    </article>
+
+    <article id="students">
+        <h1>학교 내 랭킹 <small></small></h1>
+        <p><a href="#school">← All schools</a></p>
+        <div class="live"></div>
+    </article>
+
+    <article id="hall">
+        <h1>명예의 전당 <small>Hall of fame</small></h1>
+        <p>The three best schools of each kind, by month.</p>
+        <div class="live"></div>
+    </article>
+
+    <article id="schools">
+        <h1>학교대항전 소개 <small>How it works</small></h1>
+        <ol>
+            <li>Enter your school, or the one that you went to, on <a href="#me">your page</a>. You can be in one only, and
+                change it after 30 days.
+            <li>Play. A hundredth of the 내공 that you win in a game goes to your school. What you lose takes nothing from it.
+            <li>On the first of each month all schools begin again at 0. The three best of each kind go into the
+                <a href="#hall">hall of fame</a>.
+            <li>The three players who won most for a school are its MVPs.
+        </ol>
     </article>
 
     <article id="single">
