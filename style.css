@@ -21,7 +21,7 @@ svg { display: block; }
 time { white-space: nowrap; }
 .inside { position: relative; width: 960px; margin: 0 auto; }
 
-/* ---- The menu: only its headings, and below the one that is open its pages */
+/* ---- The menu */
 header { position: relative; z-index: 5; height: 119px; overflow-x: clip; }
 header:has(.falling) { height: 209px; }
 header .inside { height: 100%; }
@@ -29,24 +29,16 @@ header .inside { height: 100%; }
 .logo img { display: block; width: 117px; height: 77px; clip-path: polygon(0 0, 94.5% 0, 94.5% 50.5%, 64% 50.5%, 64% 100%, 31% 100%, 31% 50.5%, 0 50.5%); }
 header nav { z-index: 1; position: absolute; left: 200px; right: 0; top: 28px; }
 header:has(.falling) nav { top: 18px; }
-header nav > ul { display: flex; justify-content: space-between; }
-header nav > ul > li > :first-child { display: block; height: 41px; padding: 0 20px; border: solid transparent; border-width: 1px 1px 0; color: var(--link); font: 700 16px/40px var(--futura); }
-header nav > ul > li > :first-child:hover { color: #004e74; text-decoration: none; }
-header .here > :first-child { color: #fff; }
-header .open > :first-child, header .open > :first-child:hover { position: relative; z-index: 1; height: 44px; margin-bottom: -3px; color: #fff; background: var(--p-menu-tab, #4fabd6) 0 0 / 100% 100%; }
-header nav ul ul { display: none; position: absolute; top: 40px; right: 0; width: max-content; padding: 4px 8px; background: var(--p-menu-bar, #4fabd6) 0 0 / 100% 100%; }
-header .open ul { display: flex; animation: unfold .18s; }
-header li:nth-child(1) ul, header li:nth-child(2) ul { right: auto; left: 0; }
-header ul ul a { display: block; padding: 0 16px; color: #d6f2fd; font: 700 14px/36px var(--futura); }
-header ul ul li + li a { background: linear-gradient(#8fd0ec, #8fd0ec) 0 50% / 1px 12px no-repeat; }
-header ul ul a:hover, header ul ul a[aria-current] { color: #fff; text-decoration: none; }
-header ul ul a[aria-current] { text-shadow: 0 0 6px #0071a2; }
-@keyframes unfold { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+header nav { display: flex; justify-content: space-evenly; }
+header nav a { padding: 0 18px; color: var(--link); font: 700 17px/34px var(--futura); }
+header nav a:hover { color: #fff; text-decoration: none; }
+header nav .here { color: #00566f; background: var(--p-choice, #1fe3fa) 0 0 / 100% 100%; }
 .stack { --cell: 21px; position: absolute; bottom: 0; height: 0; pointer-events: none; }
 .stack i { position: absolute; left: calc(var(--x) * var(--cell)); bottom: calc(var(--y) * var(--cell)); width: var(--cell); height: var(--cell);
     background: var(--p-blocks-site, none) calc(var(--left) * -1 * var(--cell)) calc(var(--top) * -1 * var(--cell)) / auto calc(4 * var(--cell)); }
 .falling { left: 187px; }
 .left { left: -128px; }
+.right { left: 895px; }
 .falling div { animation: fall .55s linear; }
 @keyframes fall { from { opacity: 0; transform: translateY(-5px); } 30% { opacity: 1; } }
 
@@ -117,17 +109,12 @@ body:has(#home) .promo { height: 244px; }
 .blue { position: relative; display: grid; grid-template-columns: 200px 760px; min-height: 205px; color: #82ddff; background: var(--p-family, none) 100% 0 no-repeat, #009dd9; }
 .blue::before { content: ""; position: absolute; left: 200px; width: 540px; height: 205px; background: var(--p-family, none); }
 .blue > * { position: relative; }
-.welcome { padding: 11px 13px; white-space: pre-line; background: var(--p-welcome, none) no-repeat, var(--p-family-menu, #0089c4) no-repeat; }
-.welcome h2 { height: 18px; color: #fff; font: 700 17px/22px var(--futura); }
+.welcome, .friends { padding: 11px 13px; white-space: pre-line; background: var(--p-family-menu, #0089c4) no-repeat; }
+.welcome { background: var(--p-welcome, none) no-repeat, var(--p-family-menu, #0089c4) no-repeat; }
+.blue h2 { height: 18px; color: #fff; font: 700 17px/22px var(--futura); }
 .welcome p { color: #7fd9ff; line-height: 14px; }
-.views { display: grid; grid-template-columns: 91px 109px; grid-template-rows: 47px 84px 1fr; background: #008dca; }
-.views button { display: block; padding: 0 0 0 42px; color: #a9e6ff; font: 700 11px/13px var(--futura); text-align: left; background: var(--p-view-graph, none) no-repeat; }
-.views button:nth-child(1) { grid-column: 1 / -1; padding-left: 11px; color: #ffe062; font-size: 15px; background-image: var(--p-view-items, none); }
-.views button:nth-child(2) { background-image: var(--p-view-family, none); }
-.views button[aria-pressed=true] { color: #fff; background-color: #16b0ee; background-image: var(--p-view-graph-on, none); }
-.views button[aria-pressed=true]:nth-child(1) { color: #ffe062; background-image: var(--p-view-items-on, none); }
-.views button[aria-pressed=true]:nth-child(2) { background-image: var(--p-view-family-on, none); }
-.content { position: relative; }
+.friends .choices { margin: 12px 0 0 -8px; }
+.friends .choices button:not([aria-pressed=true]) { color: #bdeaff; }
 .shelf { display: grid; grid-template-columns: repeat(5, 129px); width: max-content; margin: 23px auto; background: var(--p-shelf, #1bb6f4); }
 .shelf li { height: 158px; padding-top: 12px; text-align: center; }
 .shelf a { display: block; color: var(--dark); }
@@ -136,18 +123,12 @@ body:has(#home) .promo { height: 244px; }
 .named .thing { width: 44px; height: 40px; margin-right: 8px; vertical-align: middle; }
 .price { color: var(--dark); }
 .price i { margin-right: 3px; padding: 0 2px; border-radius: 2px; color: #fff; background: #ff9020; font: 700 9px var(--futura); }
-.family { display: grid; grid-template-columns: repeat(5, 139px); justify-content: center; padding-top: 23px; }
-.family li { display: flex; flex-direction: column; height: 128px; padding: 7px 9px; color: #0065a4; font-size: 11px; line-height: 19px; background: var(--p-friend, #38c3ff) no-repeat; }
+.family { display: grid; grid-auto-flow: column; grid-auto-columns: 139px; width: 695px; margin: 38px auto 0; overflow-x: auto; }
+.family li { position: relative; display: flex; flex-direction: column; height: 128px; padding: 7px 9px; color: #0065a4; font-size: 11px; line-height: 19px; background: var(--p-friend, #38c3ff) no-repeat; }
 .family .name { height: 31px; margin-bottom: 5px; font-size: 12px; font-weight: 700; line-height: 27px; }
 .family .me { background: var(--p-friend-me, #6ad5ff) no-repeat; }
-.family em { position: absolute; margin: 4px 0 0 84px; padding: 0 4px; color: #fff; font-style: normal; line-height: 15px; background: var(--green); }
+.family em { position: absolute; right: 9px; top: 11px; padding: 0 4px; color: #fff; font-style: normal; line-height: 15px; background: var(--green); }
 .family .none { padding-top: 46px; color: #007db4; text-align: center; white-space: pre-line; background: var(--p-friend-none, #1bb6f4) no-repeat; }
-.hidden-list { position: absolute; z-index: 2; left: 32px; right: 33px; top: 160px; background: #0084bd; }
-.hidden-list summary { padding: 0 16px; color: #baecff; font-size: 11px; line-height: 30px; list-style: none; background: var(--p-family-open, #009dd9) 100% 0 no-repeat; cursor: pointer; }
-.hidden-list[open] summary { background-image: var(--p-family-close, none); }
-.hidden-list table { color: #a9e6ff; font-size: 11px; }
-.hidden-list th { padding: 4px; color: #61d4ff; font-weight: 400; background: #0071a8; }
-.hidden-list td { padding: 4px; text-align: center; }
 .graph { display: grid; grid-template-columns: 1fr 200px; gap: 16px; padding: 18px 20px; }
 .graph svg, .line svg { width: 100%; height: 168px; border: 1px solid #0084bb; background: #0092cd repeating-linear-gradient(#0000 0 27px, #0a9fdb 27px 28px); }
 polyline { fill: none; stroke-width: 2px; vector-effect: non-scaling-stroke; }
@@ -381,10 +362,8 @@ body > footer { position: relative; width: 960px; margin: 0 auto; padding: 24px 
     header:has(.falling) { padding-bottom: 100px; }
     header .inside { position: static; }
     .logo { position: relative; left: 0; top: 0; display: block; width: max-content; margin-bottom: 4px; }
-    header nav, header:has(.falling) nav { position: relative; left: 0; top: 0; }
-    header nav > ul { position: relative; flex-wrap: wrap; justify-content: start; }
-    header nav > ul > li > :first-child:nth-child(n) { height: 34px; margin: 0; padding: 0 9px; font-size: 13px; line-height: 33px; }
-    header nav ul ul, header li:nth-child(n) ul { left: 0; right: 0; top: 33px; width: auto; flex-wrap: wrap; }
+    header nav, header:has(.falling) nav { position: relative; left: 0; top: 0; justify-content: space-between; margin: 0 -6px 6px; }
+    header nav a { padding: 0 6px; font-size: 13px; line-height: 30px; white-space: nowrap; }
     .falling { --cell: 13px; left: calc(50% - 182px); } .left, .right { display: none; }
     .band, body:has(#home) .band { height: auto; }
     .band { background: var(--red); }
@@ -404,17 +383,15 @@ body > footer { position: relative; width: 960px; margin: 0 auto; padding: 24px 
     .promo, body:has(#home) .promo { height: auto; padding: 10px; flex-direction: row; } .promo img { width: 165px; } .promo b { white-space: normal; }
     .blue, .cards, .graph { grid-template-columns: 1fr; }
     .blue { background: #009dd9; }
-    .welcome { background: #0089c4; } .blue::before { display: none; }
-    .views { grid-template-rows: 47px 84px; grid-template-columns: 91px 1fr; }
-    .shelf, .family { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); width: auto; margin: 10px; padding: 0; }
+    .welcome, .friends { background: #0089c4; } .blue::before { display: none; }
+    .shelf { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); width: auto; margin: 10px; }
+    .family { width: auto; margin: 10px; }
     .shelf { background: var(--p-shelf, #1bb6f4) 0 0 / 516px; }
-    .family em { position: static; align-self: start; margin: -4px 0 0; }
-    .hidden-list { position: static; margin: 10px; overflow-x: auto; }
     .cards section { height: auto; min-height: 150px; }
     .columns, .pieces .columns { padding: 0 10px; background: none; }
     aside { position: static; width: auto; min-height: 0; margin: 0 -10px 10px; background: #ffd100; }
     aside ul { display: flex; flex-wrap: wrap; }
-    aside li a { border: 0; line-height: 32px; } aside h2 { height: auto; padding: 7px 13px; }
+    aside li a { border: 0; line-height: 32px; } aside h2 { display: none; }
     body > footer { padding: 20px 10px; }
     h1:nth-child(n) { min-height: 50px; }
 }
