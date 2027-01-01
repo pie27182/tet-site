@@ -12,7 +12,7 @@ test("the list of servers", () => {
 
 test("times and rankings", () => {
     assert.deepEqual([61234, 59999, 600000].map(time), ["1:01.23", "0:59.99", "10:00.00"]);
-    assert.deepEqual(ranking(RANKS, "rating")[1], [[1, "Alice", "초보", "1,200", 3, 1]]);
+    assert.deepEqual(ranking(RANKS, "rating")[1], [[1, "Alice", "1,200", "초보", 3, 1, "75%"]]);
     assert.deepEqual(ranking(RANKS, "forty")[1], [[1, "Bobby", "1:01.23"]]);
     assert.deepEqual(ranking(RANKS, "ultra")[1], [[1, "Alice", "12,345"]]);
 });
