@@ -28,10 +28,11 @@ test("times, schools and grades", () => {
 
 test("a piece lies on the others, and a full line goes", () => {
     const pieces = [];
-    for (const text of ["c0 xxxx", "b0 x../xxx"]) pieces.push(land(pieces, text));
-    assert.deepEqual(pieces[1].cells, [[0, 2], [0, 1], [1, 1], [2, 1]]);
+    for (const text of ["0 xxxx", "0 x../xxx"]) pieces.push(land(pieces, text));
+    const places = () => pieces.map((piece) => piece.cells.map(([x, y]) => [x, y]));
+    assert.deepEqual(places()[1], [[0, 2], [0, 1], [1, 1], [2, 1]]);
     assert.equal(clear(pieces, 4).length, 2);
-    assert.deepEqual(pieces.map((piece) => piece.cells), [[], [[0, 1], [0, 0], [1, 0], [2, 0]]]);
+    assert.deepEqual(places(), [[], [[0, 1], [0, 0], [1, 0], [2, 0]]]);
 });
 
 test("the pages are in English, and their links and scripts are there", async () => {

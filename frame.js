@@ -1,9 +1,10 @@
 // What is around every page: the menu, the red band with the login and the channels, the yellow column, the footer.
 
-import { $, $$, button, calendar, grade, link, make, month, number, popup, trying } from "./page.js";
-import { dots, medal, picture } from "./pictures.js";
+import { $, button, calendar, grade, link, make, month, number, popup, trying } from "./page.js";
+import { picture } from "./pictures.js";
 import { falling, sides } from "./stack.js";
 import { site } from "./server.js";
+import { GRADES } from "./words.js";
 
 /** The menu: of each page its name, what the original wrote beside it, and its tabs. */
 const MENU = {
@@ -45,9 +46,9 @@ function menu() {
 }
 
 function login() {
-    const field = (label, name, type, autocomplete) => make("label", {}, label, make("input", { name, type, autocomplete, required: true }));
+    const field = (label, name, type, autocomplete) => make("label", {}, make("b", { className: `pictured ${label}` }, label), make("input", { name, type, autocomplete, required: true }));
     const form = make("form", {}, field("ID", "name", "text", "username"), field("PW", "password", "password", "current-password"),
-                      button("LOGIN", null, { type: "submit" }));
+                      button("LOGIN", null, { type: "submit", className: "pictured" }));
     form.onsubmit = trying(form, async () => {
         const { server } = await site;
         if (!server) throw new Error("no server answers now");
@@ -89,14 +90,14 @@ function member(me, server) {
 }
 
 const AREAS = [["Amateur", "Novice–Expert"], ["Pro", "Hero–Titan"], ["Top 1%", "Overlord–Almighty"]];
-/** The rating from which each grade begins, without its three steps. */
-const STEPS = [0, 1000, 8700, 18300, 30000, 39000, 52200, 70000, 71000, 72000, 73000, 74000, 76000, 80000];
+/** The grades without their three steps: Citizen, but not Citizen 2. */
+const STEPS = GRADES.filter(([, name]) => /^God|[^23]$/.test(name)).map(([, name, least]) => [name.startsWith("God") ? name : name.replace(" 1", ""), least]);
 
 function band() {
-    const member = make("section", { className: "login" }, make("h2", {}, here === "home" ? "TETRIS MEMBERSHIP" : "TETRIS\nMEMBERSHIP"), login());
+    const member = make("section", { className: "login" }, make("h2", { className: "pictured" }, "TETRIS MEMBERSHIP"), login());
     const list = make("div", { className: "list" });
-    const channels = make("section", { className: "channels" }, make("h2", {}, "SELECT\nCHANNEL", make("small", {}, "Choose a channel to enter the game.")),
-        here === "home" ? make("a", { className: "steps", href: "exgrade.html" }, make("b", {}, "My grade?"), STEPS.map((rating) => medal(rating))) : null,
+    const channels = make("section", { className: "channels" }, make("h2", { className: "pictured" }, "SELECT\nCHANNEL"), make("p", {}, "Choose a channel to enter the game."),
+        here === "home" ? make("a", { className: "steps", href: "exgrade.html" }, make("b", {}, "My grade?"), make("i", { className: "reached" }), make("ol", {}, STEPS.map(([name]) => make("li", {}, name)))) : null,
         make("a", { className: "areas", href: "exgrade.html" }, AREAS.map(([name, grades]) =>
             make("span", {}, make("b", {}, name), ` ${grades}`))),
         make("h3", {}, "All grades area"), list);
@@ -114,8 +115,8 @@ if (here !== "home") {
     main.before(columns);
     columns.append(
         make("aside", {}, make("h2", {}, section), items(MENU[section]),
-             make("a", { className: "help", href: "faq.html" }, dots("face"), make("b", {}, "Tetris\ndoes not start?"), "See the solution")),
-        main, make("a", { className: "guide", href: "control.html" }, dots("piece"), "TETRIS GUIDE"));
+             make("a", { className: "help", href: "faq.html" }, make("b", {}, "Tetris\ndoes not start?"), "See the solution")),
+        main, make("a", { className: "guide pictured", href: "control.html" }, "TETRIS GUIDE"));
     main.prepend(make("p", { className: "path" }, link("HOME", "index.html"), make("span", {}, section), make("span", {}, name)),
         make("h1", {}, name, make("small", {}, caption)),
         names.length > 1 ? make("nav", { className: "tabs" }, names.map(([file, text]) =>
@@ -128,6 +129,6 @@ site.then(({ server, ranks, me }) => {
         ...server ? [] : [make("p", {}, "No server answers now. Try again later.")]);
     if (me) {
         box.replaceChildren(...member(me, server));
-        $$(".steps .medal")[STEPS.findLastIndex((least) => least <= me.rating)]?.classList.add("mine");
+        $(".steps .reached")?.style.setProperty("--steps", 1 + STEPS.findLastIndex(([, least]) => least <= me.rating));
     }
 });
