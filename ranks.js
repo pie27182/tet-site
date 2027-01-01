@@ -1,6 +1,6 @@
-// The ranking pages of players: multi, single and unusual.
+// The ranking pages of players: multi, single and the records of speed and wins.
 
-import { $, MODES, asked, choices, grade, make, note, number, rate, time } from "./page.js";
+import { $, MODES, asked, choices, grade, make, number, rate, time } from "./page.js";
 import "./frame.js";
 import { own, podium, ranked } from "./lists.js";
 import { medal } from "./pictures.js";
@@ -56,4 +56,3 @@ const pages = {
     },
 };
 pages[main.id]();
-main.append(note("Players who play in an abnormal way may be left out of the ranking."));

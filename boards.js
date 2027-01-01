@@ -19,9 +19,9 @@ const title = () => make("input", { name: "title", placeholder: "Title", ariaLab
 const text = (rows) => make("textarea", { name: "text", placeholder: "Text", ariaLabel: "Text", required: true, maxLength: 1700, rows });
 
 async function list() {
-    const page = Number(asked.get("page")) || 1, { posts, pages } = await server.ask("board", { board: name, page });
-    place.append(table(["Title", "Nickname", "Date", "Likes"], posts.map((post) => [
-        make("span", {}, link(post.title, `${here}?id=${post.id}`), post.replies ? make("small", {}, ` [${post.replies}]`) : ""), player(post.author), date(post.time), number(post.likes)])));
+    const columns = name === "news" ? 3 : 4, page = Number(asked.get("page")) || 1, { posts, pages } = await server.ask("board", { board: name, page });
+    place.append(table(["Title", "Nickname", "Date", "Likes"].slice(0, columns), posts.map((post) => [
+        make("span", {}, link(post.title, `${here}?id=${post.id}`), post.replies ? make("small", {}, ` [${post.replies}]`) : ""), player(post.author), date(post.time), number(post.likes)].slice(0, columns))));
     place.append(paging(pages, page, (at) => go({ page: at })));
     if (open) place.append(make("p", { className: "buttons" }, button("Write", () => me ? go({ write: "" }) : logIn(), { className: "button green" })));
 }
