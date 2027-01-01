@@ -35,8 +35,10 @@ export function ranking(ranks, name, group = 0) {
         [one, name === "forty" ? time(best) : number(best)]))];
 }
 
+const player = (name, open) => button(name, () => open(name), { className: "link" });
+
 /** Fills a place for rankings: a tab for each of data-ranks, and the best, or data-most of them. */
-function board(element, ranks, openSchool) {
+function board(element, ranks, { openSchool, openPlayer }) {
     const { ranks: names, most } = element.dataset, all = names.split(" ");
     const place = make("div"), search = make("input", { type: "search", oninput: show });
     const [grouped, schools] = [FIGURES.includes(all[0]), SCHOOLS.includes(all[0])];
@@ -52,6 +54,8 @@ function board(element, ranks, openSchool) {
                 const school = list[cells[0] - 1];
                 cells[1] = button(cells[1], () => openSchool(school.kind, school.name), { className: "link" });
             }
+        } else {
+            for (const cells of found) cells[1] = player(cells[1], openPlayer);
         }
         place.replaceChildren(table(heads.slice(0, columns), found.length ? found : [["", "Nobody yet"]]));
     }
@@ -72,22 +76,45 @@ function hall(element, past) {
     element.replaceChildren(...months.length ? months : [make("p", { textContent: "The first month is not over yet." })]);
 }
 
+const place = (rank) => rank || "–";
+
+/** What the original showed of a player: grades, record, rankings and school. */
+function card(one) {
+    const best = (mode, { best }) => !best ? "–" : mode === "forty" ? time(best) : number(best);
+    return [
+        table(["내공", "Grade", "Best grade", "Won", "Lost"], [[number(one.rating), one.grade, one.best, one.wins, one.losses]]),
+        make("h2", { textContent: "멀티랭킹 Multiplayer" }),
+        table(["All", "Today"], [[place(one.rank), place(one.today)]]),
+        make("h2", { textContent: "싱글랭킹 Single Mode" }),
+        table(["", "Place", "Best"], Object.entries(one.single).map(([mode, its]) => [TITLES[mode], place(its.rank), best(mode, its)])),
+        make("h2", { textContent: "학교 School" }),
+        one.school.name ? table(["School", "Place in it"], [[`${one.school.name} ${KINDS[one.school.kind] ?? ""}`, place(one.school.rank)]])
+            : make("p", { textContent: "No school" })];
+}
+
 export function showRanks(ranks, server) {
-    async function openSchool(kind, name) {
-        const place = document.querySelector("#students");
-        location.hash = "#students";
-        place.querySelector("h1 small").textContent = `${name}, ${KINDS[kind]}`;
-        const list = place.querySelector("div");
+    /** Shows a page with what the server says, or with what is wrong. */
+    async function open(page, title, content) {
+        const place = document.querySelector(page), inside = place.querySelector("div");
+        location.hash = page;
+        place.querySelector("h1 small").textContent = title;
+        inside.replaceChildren();
         try {
-            const { students } = await server.ask("students", { kind, name });
-            list.replaceChildren(table(["", "Nickname", "For the school", "Grade", "내공"], students.map((one, at) =>
-                [at < 3 && one.points ? `${at + 1} MVP` : at + 1, one.name, number(one.points, 2), one.grade, number(one.rating)])));
+            inside.replaceChildren(...await content());
         } catch (wrong) {
-            list.replaceChildren(make("p", { textContent: wrong.message }));
+            const text = wrong.message === "log in" ? "Log in above to see this." : `That did not work: ${wrong.message}.`;
+            inside.replaceChildren(make("p", { textContent: text }));
         }
     }
 
-    for (const element of $$(".ranks")) board(element, ranks, openSchool);
+    const openPlayer = (name) => open("#player", name, async () => card((await server.ask("player", { name })).player));
+    const openSchool = (kind, name) => open("#students", `${name}, ${KINDS[kind]}`, async () => {
+        const { students } = await server.ask("students", { kind, name });
+        return [table(["", "Nickname", "For the school", "Grade", "내공"], students.map((one, at) =>
+            [at < 3 && one.points ? `${at + 1} MVP` : at + 1, player(one.name, openPlayer), number(one.points, 2), one.grade, number(one.rating)]))];
+    });
+
+    for (const element of $$(".ranks")) board(element, ranks, { openSchool, openPlayer });
     hall(document.querySelector("#hall div"), ranks.hall);
     document.querySelector("#school .month").textContent = month(ranks.month);
 }
