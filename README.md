@@ -4,7 +4,7 @@
 rankings, the school battle, the boards, the poll, the item shop and the guide. Who logs in with the account of the game has
 a family, attendance, a school and things.
 
-**Here:** pages, and drawings of what the game has no picture of. **Not here:** the game itself ([tet-web]); pictures of the
+**Here:** pages, and drawings of what belonged to the original site and not to the game. **Not here:** the game itself ([tet-web]); pictures of the
 game, as medals, cups, blocks and things of the shop: [tet-art] makes them of the copy that a server's owner has, and the
 pages show them from that server; data: all that the pages show of players, schools and boards they ask of a server
 ([tet-gate], `site.py`); pages that the original did not have.
@@ -19,6 +19,7 @@ Plain HTML, CSS and JavaScript, nothing to build. Every page is a file of its ow
 | `multi.js`, `intro.js`, `exgrade.js` | the pictures and the table of three pages of the guide |
 | `myinfo.js`, `rankinschool.js` | the two small windows: of a player, of a school |
 | `page.js`, `lists.js` | tables, tabs, paging; what the rankings are made of |
+| `stack.js` | the pieces below the menu, which fall on the first page as they did in the original's |
 | `pictures.js`, `words.js` | the pictures; the game's Korean words in English |
 | `server.js`, `servers.txt` | which server is there, and what it is asked |
 | `jost.woff2` | the font of the titles, [Jost](https://github.com/indestructible-type/Jost) |
