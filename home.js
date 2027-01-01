@@ -2,7 +2,6 @@
 
 import { $, KINDS, MODES, choices, date, grade, line, link, make, number, player, rate, schoolsOf, table } from "./page.js";
 import "./frame.js";
-import { blocks, dots } from "./pictures.js";
 import { shelf } from "./shop.js";
 import { question } from "./poll.js";
 import { site } from "./server.js";
@@ -29,7 +28,7 @@ function cards(family, me, ranks) {
     const shown = family.slice(0, FIRST), all = make("details", { className: "hidden-list" }, make("summary", {}, `Family list (${family.length})`),
         table(["Nickname", "Grade", "Rating", "Record", "Rate", "Speed", "Attendance"], family.map((one) =>
             [player(one.name), grade(one.grade), number(one.rating), record(one).join(" : "), rate(...record(one)), number(one.speed, 1), one.days])));
-    return [make("ul", { className: "family" }, shown.map((one) => make("li", { className: one.name === me.name ? "own" : "" }, player(one.name),
+    return [make("ul", { className: "family" }, shown.map((one) => make("li", { className: one.name === me.name ? "me" : "" }, player(one.name),
         one.online ? make("em", {}, "online") : null, grade(one.grade), make("span", {}, "Rating ", number(one.rating)),
         make("span", {}, `${record(one)[0]}W ${record(one)[1]}L (${rate(...record(one))})`))),
         Array.from({ length: FIRST - shown.length }, () => make("li", { className: "none" }, "Add friends\nin the game."))), all];
@@ -37,22 +36,21 @@ function cards(family, me, ranks) {
 
 function blue(me, ranks) {
     const place = make("div", { className: "content" });
-    const views = { "Game Items": () => [shelf(5)], "Family List": () => cards(me.family, me, ranks), "Rating Graph & Ranking": () => graph(me.family) };
+    const views = { "Game Items": () => [shelf(5)], "Family List": () => cards(me.family, me, ranks), "Graph & Ranking": () => graph(me.family) };
     const show = (name) => place.replaceChildren(...views[name]());
     if (!me) {
         show("Game Items");
-        return [make("div", { className: "welcome" }, make("h2", {}, "Welcome to TETRIS!"),
-            make("p", {}, "Think it over in a moment,\nand decide: Tetris is good\nfor your brain!"), make("p", {}, ["heart", "smiley", "bars", "star"].map((name) => dots(name)))), place];
+        return [make("div", { className: "welcome" }, make("h2", { className: "pictured" }, "Welcome to TETRIS!"),
+            make("p", {}, "Think it over in a moment,\nand decide: Tetris is good\nfor your brain!")), place];
     }
     const names = Object.keys(views), menu = choices(names, (at) => show(names[at]), 1, "views");
-    ["star", "smiley", "bars"].forEach((name, at) => menu.children[at].prepend(dots(name)));
     show(names[1]);
     return [menu, place];
 }
 
-const T_SPIN = ["...p....", "...pp...", "...p....", "........", "xxx..xxx", "xx...xxx", "xxx.xxxx"];
 const card = (name, ...inside) => make("section", { className: name }, ...inside);
-const more = (href, text) => make("a", { className: "more", href, ariaLabel: text }, "+");
+const title = (text) => make("h2", { className: "pictured" }, text);
+const more = (href, text) => make("a", { className: "more pictured", href, ariaLabel: text }, "+");
 
 function ranking(ranks) {
     const lists = {
@@ -69,7 +67,7 @@ function ranking(ranks) {
     }
     const tabs = choices(names, show, 0, "side");
     show(0);
-    return card("ranking", make("h2", {}, "RANKING"), plus, tabs, place);
+    return card("ranking", title("RANKING"), plus, tabs, place);
 }
 
 function news(server) {
@@ -87,6 +85,6 @@ function news(server) {
 const { server, ranks, me } = await site;
 const polls = server ? (await server.ask("polls").catch(() => ({ polls: [] }))).polls : [];
 $("main").append(make("div", { className: "blue" }, blue(me, ranks)), make("div", { className: "cards" }, news(server), ranking(ranks),
-    card("vote", make("h2", {}, "POLL"), more("poll.html", "All polls"), polls.length ? question(polls[0], server) : make("p", {}, "There is no poll yet.")),
-    card("tip", make("h2", {}, "TETRIS TIP"), blocks(T_SPIN, "turn"), make("h3", {}, "T-Spin"),
+    card("vote", title("POLL"), more("poll.html", "All polls"), polls.length ? question(polls[0], server) : make("p", {}, "There is no poll yet.")),
+    card("tip", title("TETRIS TIP"), make("i", { className: "spin" }), make("h3", {}, "T-Spin"),
         make("p", {}, "Turn a T-shaped tetrimino at the last moment, and it goes into the gap!"))));

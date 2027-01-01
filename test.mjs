@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFile, readdir } from "node:fs/promises";
 import { calendar, line, schoolsOf, time } from "./page.js";
 import { Server, addresses, find } from "./server.js";
+import { clear, land } from "./stack.js";
 import { GRADES, gradeAt, itemName } from "./words.js";
 
 const school = (name, points) => ({ name, points, members: 2, best: ["Alice", "Bobby"] });
@@ -23,6 +24,15 @@ test("times, schools and grades", () => {
     assert.deepEqual(["평민(중)", 3499, 90000, "?"].map(gradeAt), [2, 1, 25, 0]);
     assert.equal(GRADES.length, 26);
     assert.deepEqual(["출석의 달인", "TERA"].map(itemName), ["Always present", "TERA"]);
+});
+
+test("a piece lies on the others, and a full line goes", () => {
+    const pieces = [];
+    for (const text of ["0 xxxx", "0 x../xxx"]) pieces.push(land(pieces, text));
+    const places = () => pieces.map((piece) => piece.cells.map(([x, y]) => [x, y]));
+    assert.deepEqual(places()[1], [[0, 2], [0, 1], [1, 1], [2, 1]]);
+    assert.equal(clear(pieces, 4).length, 2);
+    assert.deepEqual(places(), [[], [[0, 1], [0, 0], [1, 0], [2, 0]]]);
 });
 
 test("the pages are in English, and their links and scripts are there", async () => {

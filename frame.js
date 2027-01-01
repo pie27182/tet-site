@@ -1,8 +1,10 @@
 // What is around every page: the menu, the red band with the login and the channels, the yellow column, the footer.
 
 import { $, button, calendar, grade, link, make, month, number, popup, trying } from "./page.js";
-import { blocks, dots, medal, picture } from "./pictures.js";
+import { picture } from "./pictures.js";
+import { falling, sides } from "./stack.js";
 import { site } from "./server.js";
+import { GRADES } from "./words.js";
 
 /** The menu: of each page its name, what the original wrote beside it, and its tabs. */
 const MENU = {
@@ -22,10 +24,6 @@ const first = (tabs) => `${Object.keys(tabs)[0]}.html`;
 const items = (pages) => make("ul", {}, pages.map((each) =>
     make("li", {}, link(each[0], first(each[2]), { ariaCurrent: each === page ? "page" : null }))));
 
-const LANDSCAPE = ["..........................oo...bb..................................gg....cc............",
-                   "r....bb..yy..ppp....gg..o..b.........c..oo..rr.......yy.p.......o.gg.rr..cc....b.....pp.",
-                   "rrr..b...yy...p..cccc.ggo..bb..ppp.ccc..oo...rr.gg...yyppp..ccccooogg.rr.ppp...bbb..pp.."];
-
 /** Only the headings are there at first; each opens its pages below it, under the mouse or when it is pressed. */
 function menu() {
     const headings = Object.entries(MENU).map(([name, pages]) => {
@@ -44,13 +42,13 @@ function menu() {
     addEventListener("click", (event) => event.target.closest("header") || open());
     return make("header", {}, make("div", { className: "inside" },
         make("a", { className: "logo", href: "index.html", ariaLabel: "Tetris" }, picture("logo", "", "TETRIS")),
-        make("nav", { onpointerleave: (event) => event.pointerType === "mouse" && open() }, make("ul", {}, headings))), here === "home" ? blocks(LANDSCAPE, "stack") : null);
+        make("nav", { onpointerleave: (event) => event.pointerType === "mouse" && open() }, make("ul", {}, headings)), here === "home" ? falling() : sides()));
 }
 
 function login() {
-    const field = (label, name, type, autocomplete) => make("label", {}, label, make("input", { name, type, autocomplete, required: true }));
+    const field = (label, name, type, autocomplete) => make("label", {}, make("b", { className: `pictured ${label}` }, label), make("input", { name, type, autocomplete, required: true }));
     const form = make("form", {}, field("ID", "name", "text", "username"), field("PW", "password", "password", "current-password"),
-                      button("LOGIN", null, { type: "submit" }));
+                      button("LOGIN", null, { type: "submit", className: "pictured" }));
     form.onsubmit = trying(form, async () => {
         const { server } = await site;
         if (!server) throw new Error("no server answers now");
@@ -91,15 +89,17 @@ function member(me, server) {
             make("summary", {}, `Attendance (${month(me.attendance.month)}): ${me.attendance.days.length}`), days(me.attendance))];
 }
 
-const AREAS = [["Amateur", "Novice–Expert", [0, 4000, 12000, 20000]], ["Pro", "Hero–Titan", [30000, 40000, 55000]],
-               ["Top 1%", "Overlord–Almighty", [70000, 73000, 74000, 76000, 80000]]];
+const AREAS = [["Amateur", "Novice–Expert"], ["Pro", "Hero–Titan"], ["Top 1%", "Overlord–Almighty"]];
+/** The grades without their three steps: Citizen, but not Citizen 2. */
+const STEPS = GRADES.filter(([, name]) => /^God|[^23]$/.test(name)).map(([, name, least]) => [name.startsWith("God") ? name : name.replace(" 1", ""), least]);
 
 function band() {
-    const member = make("section", { className: "login" }, make("h2", {}, here === "home" ? "TETRIS MEMBERSHIP" : "TETRIS\nMEMBERSHIP"), login());
+    const member = make("section", { className: "login" }, make("h2", { className: "pictured" }, "TETRIS MEMBERSHIP"), login());
     const list = make("div", { className: "list" });
-    const channels = make("section", { className: "channels" }, make("h2", {}, "SELECT\nCHANNEL", make("small", {}, "Choose a channel to enter the game.")),
-        make("a", { className: "areas", href: "exgrade.html" }, AREAS.map(([name, grades, medals]) =>
-            make("span", {}, make("b", {}, name), ` ${grades}`, make("i", {}, medals.map((rating) => medal(rating)))))),
+    const channels = make("section", { className: "channels" }, make("h2", { className: "pictured" }, "SELECT\nCHANNEL"), make("p", {}, "Choose a channel to enter the game."),
+        here === "home" ? make("a", { className: "steps", href: "exgrade.html" }, make("b", {}, "My grade?"), make("i", { className: "reached" }), make("ol", {}, STEPS.map(([name]) => make("li", {}, name)))) : null,
+        make("a", { className: "areas", href: "exgrade.html" }, AREAS.map(([name, grades]) =>
+            make("span", {}, make("b", {}, name), ` ${grades}`))),
         make("h3", {}, "All grades area"), list);
     return [make("div", { className: "band" }, make("div", { className: "inside" }, member, channels,
         make("a", { className: "promo", href: "download.html" }, picture("site/season2", "", "TETRIS SEASON 2"), make("b", {}, "for Windows"), make("span", {}, "Download")))), member, list];
@@ -115,8 +115,8 @@ if (here !== "home") {
     main.before(columns);
     columns.append(
         make("aside", {}, make("h2", {}, section), items(MENU[section]),
-             make("a", { className: "help", href: "faq.html" }, dots("question"), make("b", {}, "Tetris\ndoes not start?"), "See the solution")),
-        main, make("a", { className: "guide", href: "control.html" }, dots("piece"), "TETRIS GUIDE"));
+             make("a", { className: "help", href: "faq.html" }, make("b", {}, "Tetris\ndoes not start?"), "See the solution")),
+        main, make("a", { className: "guide pictured", href: "control.html" }, "TETRIS GUIDE"));
     main.prepend(make("p", { className: "path" }, link("HOME", "index.html"), make("span", {}, section), make("span", {}, name)),
         make("h1", {}, name, make("small", {}, caption)),
         names.length > 1 ? make("nav", { className: "tabs" }, names.map(([file, text]) =>
@@ -127,5 +127,8 @@ site.then(({ server, ranks, me }) => {
     list.append(...ranks.channels.map(({ number: its, players }) =>
         make("a", { href: server.address }, `Free channel ${its}`, make("span", {}, `${players} playing`))),
         ...server ? [] : [make("p", {}, "No server answers now. Try again later.")]);
-    if (me) box.replaceChildren(...member(me, server));
+    if (me) {
+        box.replaceChildren(...member(me, server));
+        $(".steps .reached")?.style.setProperty("--steps", 1 + STEPS.findLastIndex(([, least]) => least <= me.rating));
+    }
 });

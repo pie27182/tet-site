@@ -4,9 +4,8 @@
 rankings, the school battle, the boards, the poll, the item shop and the guide. Who logs in with the account of the game has
 a family, attendance, a school and things.
 
-**Here:** pages, and drawings of what the game has no picture of. **Not here:** the game itself ([tet-web]); pictures of the
-game, as medals, cups, blocks and things of the shop: [tet-art] makes them of the copy that a server's owner has, and the
-pages show them from that server; data: all that the pages show of players, schools and boards they ask of a server
+**Here:** pages. **Not here:** the game itself ([tet-web]); pictures, those of the original site and those of the game:
+[tet-art] makes them for a server, and the pages show them from there; data: all that the pages show of players, schools and boards they ask of a server
 ([tet-gate], `site.py`); pages that the original did not have.
 
 Plain HTML, CSS and JavaScript, nothing to build. Every page is a file of its own, which has only what is special in it.
@@ -16,9 +15,10 @@ Plain HTML, CSS and JavaScript, nothing to build. Every page is a file of its ow
 | `*.html` | the pages; the guide and the FAQ are written in them, the others are filled by a script |
 | `frame.js`, `style.css` | what is around every page: the menu, the login, the channels; the look |
 | `home.js`, `boards.js`, `poll.js`, `event.js`, `shop.js`, `ranks.js`, `school.js` | the pages that ask a server |
-| `multi.js`, `intro.js`, `exgrade.js` | the pictures and the table of three pages of the guide |
+| `multi.js`, `exgrade.js` | the pictures and the table of two pages of the guide |
 | `myinfo.js`, `rankinschool.js` | the two small windows: of a player, of a school |
 | `page.js`, `lists.js` | tables, tabs, paging; what the rankings are made of |
+| `stack.js` | the pieces below the menu, which fall on the first page as they did in the original's |
 | `pictures.js`, `words.js` | the pictures; the game's Korean words in English |
 | `server.js`, `servers.txt` | which server is there, and what it is asked |
 | `jost.woff2` | the font of the titles, [Jost](https://github.com/indestructible-type/Jost) |
@@ -42,8 +42,10 @@ site with `https` can only ask servers with `https`.
 
 The page asks the first server that is there, which has the records of all. So it says the same whichever answers, and
 there can be as many copies of this site as one likes. A login is good for one server, for a week: if that one is gone,
-log in again at the next. The pictures of the game come from it too; a server without them (`./pcbang art`) leaves their
-places empty.
+log in again at the next. The pictures come from it too; with a server that has none (`./pcbang art`) the site has plain colours.
+
+**To show a picture of the original site,** write `var(--p-name)` in `style.css`: the names are in `website.py` of
+[tet-art].
 
 A part of [tet-pcbang](https://github.com/pie27182/tet-pcbang), which has the map and [the rules for changes][rules].
 
