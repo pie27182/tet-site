@@ -1,10 +1,11 @@
 // The first page: the shop or the family, and the cards below.
 
-import { $, KINDS, MODES, choices, date, grade, line, link, make, number, player, rate, schoolsOf, table } from "./page.js";
+import { $, KINDS, MODES, choices, date, grade, line, link, make, number, rate, schoolsOf, table } from "./page.js";
 import "./frame.js";
 import { shelf } from "./shop.js";
 import { question } from "./poll.js";
 import { site } from "./server.js";
+import { player, school } from "./windows.js";
 
 const LINES = ["#ffe062", "#ffffff", "#7fe7ff", "#ffa36f", "#b6f27c"];
 
@@ -54,7 +55,7 @@ const more = (href, text) => make("a", { className: "more pictured", href, ariaL
 
 function ranking(ranks) {
     const lists = {
-        School: ["schoolrank.html", KINDS.high, () => schoolsOf(ranks.schools, "high").map((one) => one.name)],
+        School: ["schoolrank.html", KINDS.high, () => schoolsOf(ranks.schools, "high").map(school)],
         Daily: ["multirank.html?daily", "Won today", () => ranks.daily.map(([name]) => player(name))],
         Multi: ["multirank.html", "Rating", () => ranks.rating.map((one) => player(one.name))],
         Single: ["singlerank.html", MODES.marathon, () => ranks.single.marathon.map(([name]) => player(name))],
@@ -65,7 +66,7 @@ function ranking(ranks) {
         plus.href = href;
         place.replaceChildren(make("h3", {}, title), make("ol", {}, all.length ? all.map((one) => make("li", {}, one)) : "Nobody yet."));
     }
-    const tabs = choices(names, show, 0, "side");
+    const tabs = choices(names, show);
     show(0);
     return card("ranking", title("RANKING"), plus, tabs, place);
 }
@@ -79,12 +80,12 @@ function news(server) {
         if (!posts.length) place.append("There is nothing yet.");
     }
     if (server) show(0);
-    return card("news", choices(["NOTICE", "BEST ARTICLE"], show), plus, place);
+    return card("news", make("h2", {}, "NEWS"), plus, choices(["Notice", "Best"], show), place);
 }
 
 const { server, ranks, me } = await site;
 const polls = server ? (await server.ask("polls").catch(() => ({ polls: [] }))).polls : [];
 $("main").append(make("div", { className: "blue" }, blue(me, ranks)), make("div", { className: "cards" }, news(server), ranking(ranks),
-    card("vote", title("POLL"), polls.length ? question(polls[0], server) : make("p", {}, "There is no poll yet.")),
+    card("vote", title("POLL"), more("poll.html", "All polls"), ...polls.length ? [make("h3", {}, polls[0].question), question(polls[0], server)] : [make("p", {}, "There is no poll yet.")]),
     card("tip", title("TETRIS TIP"), make("i", { className: "spin" }), make("h3", {}, "T-Spin"),
         make("p", {}, "Turn a T-shaped tetrimino at the last moment, and it goes into the gap!"))));
