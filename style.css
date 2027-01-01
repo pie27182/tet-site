@@ -49,6 +49,7 @@ main:has(> #home:target) > aside { display: none; }
 .welcome { display: grid; grid-template-columns: 12.5rem 1fr 12.5rem; border: 1px solid #007db4; border-top-color: #00b1ef;
     color: #fff; background: #0077aa; margin-bottom: .75rem; }
 .welcome section { padding: .9rem; min-height: 11rem; background: url(blocks.svg) no-repeat .8rem bottom; }
+.welcome section:first-child { padding-bottom: 4rem; }
 .welcome section:nth-child(2) { border: solid #1396cf; border-width: 0 1px; background: none; }
 .welcome a, .welcome th { color: #fff; }
 .welcome :is(th, td) { border-color: #1396cf; }
