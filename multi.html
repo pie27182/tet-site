@@ -5,7 +5,7 @@
 <title>Multi Mode - Tetris</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
-<script type="module" src="frame.js"></script>
+<script type="module" src="multi.js"></script>
 <body>
 <main id="multi">
     <h2 class="bar"><b>1</b> Choose a Channel</h2>
@@ -23,30 +23,30 @@
     <p>Press the number of a player to use your first item on that player, from left to right.</p>
     <h3>Items to attack</h3>
     <dl class="items">
-        <dt>Plus, Plus 2<dd>Adds one or two lines to the field
-        <dt>Bomb<dd>Puts a bomb into the field, which goes off if it is not cleared
-        <dt>Speed Up<dd>The pieces fall faster for a while
-        <dt>Dark<dd>Hides the field for a while
-        <dt>Del-Item<dd>Takes some of the items out of the field
-        <dt>Twist<dd>Shifts the lines of the field to the left and right
-        <dt>Switch<dd>Exchanges your field with the other one
-        <dt>Reverse<dd>Left and right are exchanged for a while
-        <dt>Blind<dd>Hides the next pieces
+        <dt data-items="0 1">Plus, Plus 2<dd>Adds one or two lines to the field
+        <dt data-items="2">Bomb<dd>Puts a bomb into the field, which goes off if it is not cleared
+        <dt data-items="3">Speed Up<dd>The pieces fall faster for a while
+        <dt data-items="4">Dark<dd>Hides the field for a while
+        <dt data-items="5">Del-Item<dd>Takes some of the items out of the field
+        <dt data-items="6">Twist<dd>Shifts the lines of the field to the left and right
+        <dt data-items="7">Switch<dd>Exchanges your field with the other one
+        <dt data-items="8">Reverse<dd>Left and right are exchanged for a while
+        <dt data-items="9">Blind<dd>Hides the next pieces
     </dl>
     <h3>Items to defend</h3>
     <dl class="items">
-        <dt>Minus, Minus 2<dd>Takes one or two lines out of the field
-        <dt>Mirror<dd>Sends attacks back for a while
-        <dt>Shield<dd>Stops attacks for a while
-        <dt>10 Ton<dd>A heavy block falls and pushes the field aside
-        <dt>Cut<dd>Cuts off the top of the field
-        <dt>Drop<dd>The blocks fall into the gaps below them
-        <dt>Clear<dd>Clears the whole field
-        <dt>Power<dd>Presses the field to the bottom right
-        <dt>Slow<dd>The pieces fall slower for a while
-        <dt>Dispel<dd>Ends what others did to you
-        <dt>Amplify<dd>Your items are stronger for a while
-        <dt>Triple<dd>Your items hit everyone for a while
+        <dt data-items="10 11">Minus, Minus 2<dd>Takes one or two lines out of the field
+        <dt data-items="12">Mirror<dd>Sends attacks back for a while
+        <dt data-items="19">Shield<dd>Stops attacks for a while
+        <dt data-items="14">10 Ton<dd>A heavy block falls and pushes the field aside
+        <dt data-items="13">Cut<dd>Cuts off the top of the field
+        <dt data-items="15">Drop<dd>The blocks fall into the gaps below them
+        <dt data-items="17">Clear<dd>Clears the whole field
+        <dt data-items="16">Power<dd>Presses the field to the bottom right
+        <dt data-items="18">Slow<dd>The pieces fall slower for a while
+        <dt data-items="20">Dispel<dd>Ends what others did to you
+        <dt data-items="21">Amplify<dd>Your items are stronger for a while
+        <dt data-items="22">Triple<dd>Your items hit everyone for a while
     </dl>
     <h2 class="bar"><b>7</b> Race</h2>
     <p>Who first clears the race blocks in the field wins. In a team game the team that clears its number of them first wins.</p>

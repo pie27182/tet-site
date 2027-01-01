@@ -2,7 +2,7 @@
 
 import { $, KINDS, MODES, choices, date, grade, line, link, make, number, player, rate, schoolsOf, table } from "./page.js";
 import "./frame.js";
-import { dots } from "./pictures.js";
+import { blocks, dots } from "./pictures.js";
 import { shelf } from "./shop.js";
 import { question } from "./poll.js";
 import { site } from "./server.js";
@@ -50,6 +50,7 @@ function blue(me, ranks) {
     return [menu, place];
 }
 
+const T_SPIN = ["...p....", "...pp...", "...p....", "........", "xxx..xxx", "xx...xxx", "xxx.xxxx"];
 const card = (name, ...inside) => make("section", { className: name }, ...inside);
 const more = (href, text) => make("a", { className: "more", href, ariaLabel: text }, "+");
 
@@ -87,4 +88,5 @@ const { server, ranks, me } = await site;
 const polls = server ? (await server.ask("polls").catch(() => ({ polls: [] }))).polls : [];
 $("main").append(make("div", { className: "blue" }, blue(me, ranks)), make("div", { className: "cards" }, news(server), ranking(ranks),
     card("vote", make("h2", {}, "POLL"), more("poll.html", "All polls"), polls.length ? question(polls[0], server) : make("p", {}, "There is no poll yet.")),
-    card("tip", make("h2", {}, "TETRIS TIP"), $("template").content)));
+    card("tip", make("h2", {}, "TETRIS TIP"), blocks(T_SPIN, "turn"), make("h3", {}, "T-Spin"),
+        make("p", {}, "Turn a T-shaped tetrimino at the last moment, and it goes into the gap!"))));

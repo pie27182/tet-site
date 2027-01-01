@@ -1,7 +1,7 @@
 // A small window: what there is of a player, and the own things.
 
 import { $, KINDS, MODES, asked, choices, date, grade, line, make, note, number, rate, table, time } from "./page.js";
-import { medal } from "./pictures.js";
+import { medal, thing } from "./pictures.js";
 import { site } from "./server.js";
 import { GRADES, gradeAt, itemName } from "./words.js";
 
@@ -29,9 +29,10 @@ function basic(one) {
 }
 
 const until = (item) => item.until ? `~ ${date(item.until)}` : item.count ? `${item.count} left` : "No limit";
+const named = (one) => make("span", { className: "named" }, one.code ? thing(one.code) : null, itemName(one.name));
 const items = () => [make("p", { className: "period" }, make("b", {}, "My TP"), number(me.tp), make("b", {}, "Happy Cubes"), number(me.cubes)),
-    make("h2", { className: "bar" }, "My Items"), table(["Item", "Period"], me.items.map((item) => [itemName(item.name), until(item)]), "You have no items."),
-    make("h2", { className: "bar" }, "Received Gifts"), table(["Item", "From", "Message"], me.gifts.map((gift) => [itemName(gift.name), gift.sender, gift.message]), "You have no gifts."),
+    make("h2", { className: "bar" }, "My Items"), table(["Item", "Period"], me.items.map((item) => [named(item), until(item)]), "You have no items."),
+    make("h2", { className: "bar" }, "Received Gifts"), table(["Item", "From", "Message"], me.gifts.map((gift) => [named(gift), gift.sender, gift.message]), "You have no gifts."),
     note("Items and gifts are used in the game.")];
 
 async function start() {
