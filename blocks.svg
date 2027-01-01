@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="60">
+    <defs><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><path fill="#16b4f2" d="M0 0h5v5H0z"/></pattern></defs>
+    <path fill="url(#dots)" d="M0 24h12v12h24V18h24v24h36v18H0zM132 48h12V36h12v12h12v12h-36zM210 42h24V24h12V6h24v54h-60zM312 48h48v12h-48zM372 24h12v24h12V36h24v24h-48zM438 48h12V12h12v36h18v12h-42z"/>
+</svg>

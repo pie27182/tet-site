@@ -1,67 +1,40 @@
-// Asks the first server that is there who plays and who is best, and shows it.
+// Finds a server and fills the page with what it says.
 
-const PATIENCE = 5000;                      // ms
-const $ = (selector) => document.querySelector(selector);
+import { $, $$, make, table } from "./page.js";
+import { board, polls } from "./boards.js";
+import { Me } from "./me.js";
+import { showRanks } from "./ranks.js";
+import { Server, addresses, find } from "./server.js";
 
-export const addresses = (text) => text.split("\n").map((line) => line.replace(/#.*/, "").trim()).filter(Boolean);
+const say = (text) => $$(".state").forEach((element) => element.textContent = text);
 
-/** 61234 ms: 1:01.23 */
-export const time = (ms) => `${Math.floor(ms / 60000)}:${(Math.floor(ms / 10) / 100 % 60).toFixed(2).padStart(5, "0")}`;
-
-/** The heads and the rows of a ranking. */
-export function ranking(ranks, name) {
-    if (name === "rating") {
-        return [["", "Player", "Grade", "내공", "Won", "Lost"], ranks.rating.map((one, at) =>
-            [at + 1, one.name, one.grade, one.rating.toLocaleString("en"), one.wins, one.losses])];
-    }
-    return [["", "Player", name === "forty" ? "Time" : "Score"], ranks.single[name].map(([player, best], at) =>
-        [at + 1, player, name === "forty" ? time(best) : best.toLocaleString("en")])];
+/** Marks the page that is open in the menu. */
+function mark() {
+    for (const link of $$("header nav a")) link.toggleAttribute("aria-current", link.hash === (location.hash || "#home"));
 }
 
-/** The first server that answers, and what it says; null if none does. */
-export async function ask(servers) {
-    for (const server of servers) {
-        try {
-            const answer = await fetch(new URL("/ranks.json", server), { signal: AbortSignal.timeout(PATIENCE) });
-            if (answer.ok) return [server, await answer.json()];
-        } catch {
-            // the next one
-        }
-    }
-    return null;
-}
-
-function row(cells, kind = "td") {
-    const line = document.createElement("tr");
-    line.append(...cells.map((text) => Object.assign(document.createElement(kind), { textContent: text })));
-    return line;
-}
-
-function show(ranks, name) {
-    const [heads, rows] = ranking(ranks, name);
-    $("#ranks thead").replaceChildren(row(heads, "th"));
-    $("#ranks tbody").replaceChildren(...rows.length ? rows.map((cells) => row(cells)) : [row(["", "Nobody yet"])]);
-    for (const button of document.querySelectorAll("[data-rank]")) {
-        button.setAttribute("aria-pressed", button.dataset.rank === name);
-    }
-}
-
-async function start() {
-    const servers = addresses(await (await fetch("servers.txt")).text());
-    const found = await ask(servers);
-    if (!found) {
-        $("#state").textContent = servers.length ? "No server answers now. Try again later." : "There is no server in servers.txt yet.";
-        return;
-    }
-    const [server, ranks] = found;
+mark();
+addEventListener("hashchange", mark);
+const servers = addresses(await (await fetch("servers.txt")).text());
+const found = await find(servers);
+if (found) {
+    const [address, ranks] = found, server = new Server(address, localStorage);
     const playing = ranks.channels.reduce((sum, { players }) => sum + players, 0);
-    $("#play").href = server;
-    $("#play").hidden = $("#servers").hidden = $("#ranks").hidden = false;
-    $("#state").textContent = playing === 1 ? "1 player is there now." : `${playing} players are there now.`;
-    $("#servers tbody").replaceChildren(...ranks.channels.map(
-        ({ number, host, players }) => row([`자유서버${number}`, host, players])));
-    for (const button of document.querySelectorAll("[data-rank]")) button.onclick = () => show(ranks, button.dataset.rank);
-    show(ranks, "rating");
+    $("#play").href = address;
+    $("#play").hidden = false;
+    $(".count").textContent = playing;
+    say(playing === 1 ? "1 player is there now." : `${playing} players are there now.`);
+    $("#channels .list").replaceChildren(table(["Channel", "Server", "Players"], ranks.channels.map(
+        ({ number, host, players }) => [`자유서버${number}`, host, players])));
+    showRanks(ranks, server);
+    const fill = () => {
+        $$("[data-board]").forEach((element) => board(element, server));
+        $$(".polls").forEach((element) => polls(element, server));
+    };
+    await new Me(server, fill).start();
+    fill();
+} else {
+    const text = servers.length ? "No server answers now. Try again later." : "There is no server in servers.txt yet.";
+    say(text);
+    $$(".ranks, .polls, [data-board], .live").forEach((element) => element.append(make("p", { textContent: text })));
 }
-
-if (globalThis.document) start();
