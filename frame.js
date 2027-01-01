@@ -18,8 +18,7 @@ const MENU = {
     "ITEM SHOP": [["Item Shop", { goods: "" }], ["Ticket Shop", { pass: "" }]],
 };
 const main = $("main"), here = main.id;
-const [section, page] = Object.entries(MENU).flatMap(([name, pages]) => pages.filter((each) => here in each[1]).map((each) => [name, each]))[0]
-    ?? (here === "download" ? ["GAME GUIDE", ["Download", { download: "" }]] : []);     // to which every page has its own button
+const [section, page] = Object.entries(MENU).flatMap(([name, pages]) => pages.filter((each) => here in each[1]).map((each) => [name, each]))[0] ?? [];
 const first = ([, tabs]) => `${Object.keys(tabs)[0]}.html`;
 const items = (pages) => make("ul", {}, pages.map((each) =>
     make("li", {}, link(each[0], first(each), { ariaCurrent: each === page ? "page" : null }))));
@@ -99,7 +98,7 @@ const box = make("section", { className: "login" }, make("h2", { className: "pic
 const list = make("div", { className: "list" }), words = make("p", {}, "Log in to play.");
 const channels = make("section", { className: "channels" }, make("h2", {}, "SELECT\nCHANNEL"), words, list);
 const red = make("div", { className: "band" }, make("div", { className: "inside" }, box, channels,
-    make("a", { className: "promo", href: "download.html" }, picture("site/season2", "", "TETRIS SEASON 2"), make("b", {}, "for Windows"), make("span", { className: "button green" }, "Download"))));
+    make("a", { className: "promo", href: "https://github.com/pie27182/tet-launch/releases/latest/download/Tet4Launcher.exe" }, picture("site/season2", "", "TETRIS SEASON 2"), make("b", {}, "for Windows"), make("span", { className: "button green" }, "Download"))));
 document.body.prepend(menu(), red);
 main.after(make("footer", {}, make("p", {}, "Tetris ® & © 1985~2008 Tetris Holding, LLC. Game Design by Alexey Pajitnov. Logo Design by Roger Dean."),
     make("p", {}, "Made by players. Not connected with NHN, Hangame or The Tetris Company.")));
