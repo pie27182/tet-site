@@ -1,3 +1,3 @@
 # The servers, an address in each line, as players open it: the first that is there is asked.
-# https://play.example.org
-# https://friend.example
+https://tet4server.duckdns.org:8080
+https://tet2xd.duckdns.org:8080
