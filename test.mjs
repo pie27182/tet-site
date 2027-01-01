@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calendar, line } from "./me.js";
-import { ranking, schoolsOf, time } from "./ranks.js";
+import { readFile, readdir } from "node:fs/promises";
+import { calendar, line, schoolsOf, time } from "./page.js";
 import { Server, addresses, find } from "./server.js";
+import { GRADES, gradeAt, itemName } from "./words.js";
 
 const school = (name, points) => ({ name, points, members: 2, best: ["Alice", "Bobby"] });
 const RANKS = { channels: [], rating: [{ name: "Alice", grade: "초보", rating: 1200, wins: 3, losses: 1 }],
@@ -15,15 +16,24 @@ test("the list of servers", () => {
                      ["https://a.example", "https://b.example"]);
 });
 
-test("times and rankings", () => {
+test("times, schools and grades", () => {
     assert.deepEqual([61234, 59999, 600000].map(time), ["1:01.23", "0:59.99", "10:00.00"]);
-    assert.deepEqual(ranking(RANKS, "rating")[1], [[1, "Alice", "1,200", "초보", 3, 1, "75%"]]);
-    assert.deepEqual(ranking(RANKS, "forty")[1], [[1, "Bobby", "1:01.23"]]);
-    assert.deepEqual(ranking(RANKS, "ultra")[1], [[1, "Alice", "12,345"]]);
-    assert.deepEqual(ranking(RANKS, "daily")[1], [[1, "Alice", "1,100"]]);
-    assert.deepEqual(ranking(RANKS, "speed", 1)[1], [[1, "Bobby", "61.3"]]);
-    assert.deepEqual(ranking(RANKS, "all")[1], [[1, "B", "2.5", 2, "Alice, Bobby"], [2, "A", "1", 2, "Alice, Bobby"]]);
+    assert.deepEqual(schoolsOf(RANKS.schools, "all").map((one) => one.name), ["B", "A"]);
     assert.deepEqual(schoolsOf(RANKS.schools, "middle"), []);
+    assert.deepEqual(["평민(중)", 3499, 90000, "?"].map(gradeAt), [2, 1, 25, 0]);
+    assert.equal(GRADES.length, 26);
+    assert.deepEqual(["출석의 달인", "TERA"].map(itemName), ["Always present", "TERA"]);
+});
+
+test("the pages are in English, and their links and scripts are there", async () => {
+    const files = await readdir(".");
+    for (const file of files.filter((name) => name.endsWith(".html"))) {
+        const text = await readFile(file, "utf8");
+        assert.doesNotMatch(text, /[가-힣]/, file);
+        for (const [, name] of text.matchAll(/(?:href|src)="([^":#?]+)["#?]/g)) assert.ok(files.includes(name), `${file}: ${name}`);
+    }
+    const menu = await readFile("frame.js", "utf8");
+    for (const [, name] of menu.slice(menu.indexOf("const MENU"), menu.indexOf("};")).matchAll(/[{,] (\w+): "/g)) assert.ok(files.includes(`${name}.html`), name);
 });
 
 test("the first server that is there", async () => {
@@ -50,7 +60,7 @@ test("a session belongs to one server, and ends", async () => {
 });
 
 test("the calendar and the graph", () => {
-    assert.deepEqual([calendar("2027-01"), calendar("2028-02")], [[4, 31], [1, 29]]);
-    assert.equal(line([null, 0, 10], [0, 10]), "50,22 100,2");
-    assert.equal(line([5, 5], [5, 5]), "0,22 100,22");
+    assert.deepEqual([calendar("2027-01"), calendar("2028-02")], [[5, 31], [2, 29]]);
+    assert.equal(line([null, 0, 10], [0, 10]), "50,37 100,3");
+    assert.equal(line([5, 5], [5, 5]), "0,37 100,37");
 });

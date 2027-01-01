@@ -1,93 +1,52 @@
-// The boards, the news and the polls.
+// The notices and the community.
 
-import { $$, button, date, make, table } from "./page.js";
+import { $, asked, button, date, link, make, note, number, paging, table, trying } from "./page.js";
+import { logIn } from "./frame.js";
+import { site } from "./server.js";
 
-const note = (text) => make("p", { textContent: text, className: "note" });
+const main = $("main"), here = `${main.id}.html`, name = { notice: "news", freeboard: "free", friend: "friends" }[main.id] ?? main.id;
+const { server, me } = await site, place = make("div", { className: "board" }), open = ["free", "friends"].includes(name);
+const go = (words) => location.href = `${here}?${new URLSearchParams(words)}`;
 
-/** Runs what a button does, and tells what is wrong beside it. */
-export function trying(element, work) {
-    return async (event) => {
-        event?.preventDefault();
-        $$(".wrong", element).forEach((each) => each.remove());
-        try {
-            await work(event);
-        } catch (wrong) {
-            element.append(make("p", { className: "wrong", role: "alert", textContent: `That did not work: ${wrong.message}.` }));
-        }
-    };
-}
-
-/** A form that sends its fields; without one who is logged in, what to do for it. */
-function form(server, fields, text, send) {
-    if (!server.session) return note("Log in above to write.");
-    const element = make("form", { className: "write" }, ...fields, button(text, null, { type: "submit" }));
+/** A form that sends its fields. */
+function form(fields, text, send) {
+    const element = make("form", { className: "write" }, fields, make("p", {}, button(text, null, { type: "submit", className: "green" }), fields.length > 1 ? link("Cancel", here, { className: "button" }) : ""));
     element.onsubmit = trying(element, () => send(Object.fromEntries(new FormData(element))));
     return element;
 }
+const title = () => make("input", { name: "title", placeholder: "Title", ariaLabel: "Title", required: true, maxLength: 60 });
+const text = (rows) => make("textarea", { name: "text", placeholder: "Text", ariaLabel: "Text", required: true, maxLength: 1700, rows });
 
-const title = () => make("input", { name: "title", placeholder: "Title", required: true, maxLength: 60, ariaLabel: "Title" });
-const text = () => make("textarea", { name: "text", placeholder: "Text", required: true, maxLength: 1700, rows: 4, ariaLabel: "Text" });
-
-/** A board in its place: the list, or one post with its replies. */
-export function board(element, server) {
-    const { board: name, most } = element.dataset;
-    const open = (id) => trying(element, async () => topic(await server.ask("topic", { id })));
-
-    async function list(page = 1) {
-        const { posts, pages } = await server.ask("board", { board: name, page });
-        const rows = posts.map((post) => [button(post.title, open(post.id), { className: "link" }),
-                                          post.author, date(post.time), post.replies, post.likes]);
-        const turns = Array.from({ length: pages }, (_, at) => button(at + 1, trying(element, () => list(at + 1)),
-                                                                     { ariaPressed: at + 1 === page }));
-        element.replaceChildren(rows.length ? table(["Title", "Nickname", "Date", "Replies", "👍"], rows) : note("Nothing here yet."));
-        if (pages > 1) element.append(make("nav", {}, ...turns));
-        if (["free", "friends"].includes(name)) {
-            element.append(form(server, [title(), text()], "Write", async (fields) => {
-                await server.ask("post", { board: name, ...fields });
-                await list();
-            }));
-        }
-    }
-
-    const words = (post, hidden) => make("div", { className: "post" },
-        post.title && make("h2", { textContent: post.title }),
-        make("p", { className: "by", textContent: `${post.author}, ${date(post.time)}` }),
-        make("p", { className: "text", textContent: post.text }),
-        post.own ? button("Delete", trying(element, async () => (await server.ask("hide", { id: post.id }), await hidden()))) : null);
-
-    function topic({ post, replies }) {
-        const again = async () => topic(await server.ask("topic", { id: post.id }));
-        element.replaceChildren(button("← All posts", trying(element, () => list())), words(post, list),
-            button(`👍 ${post.likes}`, trying(element, async () => topic(await server.ask("like", { id: post.id }))), { disabled: !server.session || post.liked }),
-            ...replies.map((reply) => words(reply, again)),
-            form(server, [text()], "Reply", async (fields) => topic(await server.ask("reply", { id: post.id, ...fields }))));
-    }
-
-    /** On the first page: only titles, which lead to the board. */
-    async function short() {
-        const { posts } = await server.ask("board", { board: name });
-        element.replaceChildren(posts.length ? make("ul", {}, ...posts.slice(0, most).map((post) =>
-            make("li", {}, make("a", { href: `#${name}`, textContent: post.title })))) : note("Nothing here yet."));
-    }
-
-    return trying(element, most ? short : list)();
+async function list() {
+    const page = Number(asked.get("page")) || 1, { posts, pages } = await server.ask("board", { board: name, page });
+    place.append(table(["Title", "Nickname", "Date", "Likes"], posts.map((post) => [
+        make("span", {}, link(post.title, `${here}?id=${post.id}`), post.replies ? make("small", {}, ` [${post.replies}]`) : ""), post.author, date(post.time), number(post.likes)])));
+    place.append(paging(pages, page, (at) => go({ page: at })));
+    if (open) place.append(make("p", { className: "right" }, button("Write", () => me ? go({ write: "" }) : logIn(), { className: "green" })));
 }
 
-export function polls(element, server) {
-    function show(all) {
-        const some = all.slice(0, element.dataset.most);
-        element.replaceChildren(...some.map((poll) => {
-            const votes = poll.choices.reduce((sum, choice) => sum + choice.votes, 0);
-            const may = poll.open && server.session;
-            return make("div", { className: "poll" }, make("h3", { textContent: poll.question }),
-                make("p", { className: "by", textContent: `${date(poll.time)} – ${date(poll.ends)}, ${votes} ${votes === 1 ? "vote" : "votes"}${poll.open ? "" : ", over"}` }),
-                ...poll.choices.map((choice, at) => make("div", {},
-                    button(choice.text, trying(element, async () => show((await server.ask("vote", { id: poll.id, choice: at })).polls)),
-                           { disabled: !may, ariaPressed: poll.voted === at }),
-                    make("meter", { max: votes || 1, value: choice.votes, title: `${choice.votes}` }), ` ${choice.votes}`)),
-                poll.open && !server.session ? note("Log in above to vote.") : null);
-        }), ...some.length ? [] : [note("There is no poll yet.")]);
-    }
-
-    return trying(element, async () => show((await server.ask("polls")).polls))();
+function topic({ post, replies }) {
+    const erase = (one, then) => one.own ? button("Delete", trying(place, async () => (await server.ask("hide", { id: one.id }), await then()))) : null;
+    const again = async () => topic(await server.ask("topic", { id: post.id }));
+    place.replaceChildren(make("article", {}, make("h2", {}, post.title), make("p", { className: "by" }, post.author, make("time", {}, date(post.time))),
+        make("div", { className: "text" }, post.text), make("p", { className: "right" }, button(`Like ${post.likes}`, me
+            ? trying(place, async () => topic(await server.ask("like", { id: post.id }))) : logIn, { disabled: post.liked }), erase(post, () => location.href = here), link("List", here, { className: "button" }))),
+        make("h3", {}, `Comments ${replies.length}`), make("ul", {}, replies.map((reply) =>
+            make("li", {}, make("b", {}, reply.author), make("span", { className: "text" }, reply.text), make("time", {}, date(reply.time)), erase(reply, again)))),
+        me ? form([text(2)], "Comment", async (fields) => topic(await server.ask("reply", { id: post.id, ...fields }))) : button("Log in to comment.", logIn, { className: "closed" }));
 }
+
+async function start() {
+    if (!server) return place.append(note("No server answers now."));
+    if (asked.has("id")) return topic(await server.ask("topic", { id: asked.get("id") }));
+    if (open && me && asked.has("write")) {
+        return place.append(form([title(), text(12)], "Write", async (fields) => {
+            await server.ask("post", { board: name, ...fields });
+            location.href = here;
+        }));
+    }
+    await list();
+}
+if (asked.size) $(".intro")?.remove();
+main.append(place);
+start().catch((wrong) => place.append(make("p", { className: "wrong" }, wrong.message)));

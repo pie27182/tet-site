@@ -1,26 +1,28 @@
 # tet-site
 
-집: the web site for players of Hangame Tetris, in the look of the original's Season 2: a button to play in the browser,
-the launcher, the channels, the rankings, and the guide to the game. Who logs in with the account of the game has a page
-with attendance, family and things, enters a school, writes on the boards and votes.
+집: the web site for players of Hangame Tetris, page for page like the original's in Season 2, in English: the channels, the
+rankings, the school battle, the boards, the poll, the item shop and the guide. Who logs in with the account of the game has
+a family, attendance, a school and things.
 
 **Here:** pages, and pictures that are drawn here. **Not here:** the game itself ([tet-web]); data: all that the pages show of
-players, schools and boards they ask of a server ([tet-gate], `site.py`); pictures of the original.
+players, schools and boards they ask of a server ([tet-gate], `site.py`); pictures of the original; pages that the original
+did not have.
 
-Plain HTML, CSS and JavaScript, nothing to build. All pages are in `index.html`, and the part of the address after `#` says
-which one is shown.
+Plain HTML, CSS and JavaScript, nothing to build. Every page is a file of its own, which has only what is special in it.
 
 | | |
 |---|---|
-| `index.html`, `style.css`, `*.svg` | every page, its look, its pictures |
-| `site.js`, `page.js` | the start; what all need |
+| `*.html` | the pages; the guide and the FAQ are written in them, the others are filled by a script |
+| `frame.js`, `style.css` | what is around every page: the menu, the login, the channels; the look |
+| `home.js`, `boards.js`, `poll.js`, `event.js`, `shop.js`, `ranks.js`, `school.js` | the pages that ask a server |
+| `myinfo.js`, `rankinschool.js` | the two small windows: of a player, of a school |
+| `page.js`, `lists.js` | tables, tabs, paging; what the rankings are made of |
+| `pictures.js`, `words.js` | the pictures; the game's Korean words in English |
 | `server.js`, `servers.txt` | which server is there, and what it is asked |
-| `ranks.js` | `<section class="ranks" data-ranks="daily wins" data-most="5">`: rankings, a tab for each; a player; a school |
-| `boards.js` | `<div data-board="free" data-most="5">`: a board or its newest titles; `<div class="polls">` |
-| `me.js` | the login, and the own page |
+| `jost.woff2` | the font of the titles, [Jost](https://github.com/indestructible-type/Jost) |
 
-**To add a page,** write an `<article id="...">` and a link in the menu. News and polls need no change here: the operator of a
-server writes them, see [tet-gate].
+**To add a page,** copy one, give its `<main>` the name of the file as `id`, and write it into `MENU` in `frame.js`. News and
+polls need no change here: the operator of a server writes them, see [tet-gate].
 
     node --test                     Node 22, no packages
 
