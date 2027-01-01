@@ -2,19 +2,27 @@
 
 집: the web site for players of Hangame Tetris, in the look of the original's Season 2: a button to play in the browser,
 the launcher, the channels, the rankings, and the guide to the game. Who logs in with the account of the game has a page
-with attendance, family and things, enters a school, writes on the boards and votes. Plain HTML, CSS and JavaScript,
-nothing to build. The pictures are drawn here, none is the original's.
+with attendance, family and things, enters a school, writes on the boards and votes.
 
-All pages are in `index.html`, and the part of the address after `#` says which one is shown. To add one, write an `<article id="...">` and a link in the menu. The servers fill these:
+**Here:** pages, and pictures that are drawn here. **Not here:** the game itself ([tet-web]); data: all that the pages show of
+players, schools and boards they ask of a server ([tet-gate], `site.py`); pictures of the original.
+
+Plain HTML, CSS and JavaScript, nothing to build. All pages are in `index.html`, and the part of the address after `#` says
+which one is shown.
 
 | | |
 |---|---|
-| `<section class="ranks" data-ranks="daily wins" data-most="5">` | rankings, a tab for each: `ranks.js` |
-| `<div data-board="free" data-most="5">` | a board, or only its newest titles: `boards.js` |
-| `<div class="polls">` | the polls: `boards.js` |
-| `#me`, `#member` | the own page and the login: `me.js` |
+| `index.html`, `style.css`, `*.svg` | every page, its look, its pictures |
+| `site.js`, `page.js` | the start; what all need |
+| `server.js`, `servers.txt` | which server is there, and what it is asked |
+| `ranks.js` | `<section class="ranks" data-ranks="daily wins" data-most="5">`: rankings, a tab for each; a player; a school |
+| `boards.js` | `<div data-board="free" data-most="5">`: a board or its newest titles; `<div class="polls">` |
+| `me.js` | the login, and the own page |
 
-`server.js` asks the servers, `page.js` has what all need, and `site.js` starts it.
+**To add a page,** write an `<article id="...">` and a link in the menu. News and polls need no change here: the operator of a
+server writes them, see [tet-gate].
+
+    node --test                     Node 22, no packages
 
 ## Put it on the web
 
@@ -60,8 +68,10 @@ reads them when it starts: start it again when certbot has renewed them.
 
 The page asks the first server that is there, which has the records of all. So it says the same whichever answers, and
 there can be as many copies of this site as one likes. A login is good for one server, for a week: if that one is gone,
-log in again at the next. News and polls come from the operator of a server, see [tet-gate].
+log in again at the next.
 
-    node --test                     Node 22, no packages
+A part of [tet-pcbang](https://github.com/pie27182/tet-pcbang), which has the map and [the rules for changes][rules].
 
+[tet-web]: https://github.com/pie27182/tet-web
 [tet-gate]: https://github.com/pie27182/tet-gate
+[rules]: https://github.com/pie27182/tet-pcbang/blob/main/CONTRIBUTING.md
