@@ -9,12 +9,12 @@ import { GRADES } from "./words.js";
 
 /** The menu: in each part its pages, and of each page its name and its tabs. The yellow column has the pages of a part. */
 const MENU = {
+    "RANKING": [["Game Ranking", { multirank: "Multi Ranking", singlerank: "Single Ranking" }], ["Records", { unusual: "" }],
+                ["School Battle", { schoolrank: "This Month", honor: "Hall of Fame", register: "My School", intro: "About" }]],
     "TETRIS ZONE": [["Notice", { notice: "" }], ["Event", { event: "" }],
                     ["Community", { freeboard: "Free Board", best: "Best", friend: "Find Friends" }], ["Poll", { poll: "" }]],
     "GAME GUIDE": [["Controls", { control: "" }], ["Game Mode", { multi: "Multi Mode", single: "Single Mode" }],
                    ["Rating & Grade", { exgrade: "" }], ["FAQ", { faq: "" }]],
-    "RANKING": [["School Battle", { schoolrank: "This Month", honor: "Hall of Fame", register: "My School", intro: "About" }],
-                ["Game Ranking", { multirank: "Multi Ranking", singlerank: "Single Ranking" }], ["Records", { unusual: "" }]],
     "ITEM SHOP": [["Item Shop", { goods: "" }], ["Ticket Shop", { pass: "" }]],
 };
 const main = $("main"), here = main.id;
