@@ -51,10 +51,10 @@ const more = (href, text) => make("a", { className: "more pictured", href, ariaL
 
 function ranking(ranks) {
     const lists = {
-        School: ["schoolrank.html", KINDS.high, () => schoolsOf(ranks.schools, "high").map(school)],
-        Daily: ["multirank.html?daily", "Won today", () => ranks.daily.map(([name]) => player(name))],
         Multi: ["multirank.html", "Rating", () => ranks.rating.map((one) => player(one.name))],
+        Daily: ["multirank.html?daily", "Won today", () => ranks.daily.map(([name]) => player(name))],
         Single: ["singlerank.html", MODES.marathon, () => ranks.single.marathon.map(([name]) => player(name))],
+        School: ["schoolrank.html", KINDS.high, () => schoolsOf(ranks.schools, "high").map(school)],
     };
     const names = Object.keys(lists), place = make("div"), plus = more("", "More of the ranking");
     function show(at) {

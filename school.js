@@ -39,22 +39,23 @@ const pages = {
     register() {
         const closed = me?.school.free * 1000 > Date.now();
         main.append(own("Register your school and join the School Battle!", me, me && make("p", {}, me.school.name
-            ? `${me.school.name}, ${KINDS[me.school.kind] ?? ""}` : "You have no school yet. Search for your school and press Select."), "Log in to register your school."));
+            ? [me.school.name, KINDS[me.school.kind]].filter(Boolean).join(", ")
+            : "You have no school yet. Search by name to join an existing school or register yours."), "Log in to register your school."));
         if (closed) main.append(note(`You can choose another school from ${date(me.school.free)} on.`));
         const kind = make("select", { ariaLabel: "Kind of school" }, Object.entries(KINDS).map(([value, text]) => make("option", { value }, text)));
         const name = make("input", { type: "search", required: true, minLength: 2, maxLength: 40, ariaLabel: "School" });
         const form = make("form", { className: "search wide" }, kind, make("label", {}, "School", name), button("Search", null, { type: "submit", className: "button green" }));
         const list = make("div", {}, table(["School", "Kind", "Members", ""], [], "Search for your school."));
-        const select = (one) => button("Select", trying(list, async () => {
+        const join = (one, label) => button(label, trying(list, async () => {
             await server.ask("enrol", { kind: one.kind, name: one.name });
             location.href = "schoolrank.html";
         }), { className: "button green", disabled: !me || closed });
         form.onsubmit = trying(form, async () => {
             if (!server) throw new Error("no server answers now");
             const text = name.value.trim(), { schools } = await server.ask("schools", { text, kind: kind.value });
-            const rows = schools.map((one) => [one.name, KINDS[one.kind], one.members, select(one)]);
+            const rows = schools.map((one) => [one.name, KINDS[one.kind], one.members, join(one, "Join")]);
             // a school that nobody is in yet is not known: it begins with the first who enters it
-            if (!schools.some((one) => one.name.toLowerCase() === text.toLowerCase())) rows.push([text, KINDS[kind.value], "New", select({ kind: kind.value, name: text })]);
+            if (!schools.some((one) => one.name.toLowerCase() === text.toLowerCase())) rows.push([text, KINDS[kind.value], "New", join({ kind: kind.value, name: text }, "Create and join")]);
             list.replaceChildren(table(["School", "Kind", "Members", ""], rows));
         });
         main.append(form, list, note("Choose the school that you go to, or the one that you went to."), note("After that you cannot change your school for 30 days."));
