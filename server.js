@@ -5,7 +5,7 @@ const PATIENCE = 5000;                      // ms
 export const addresses = (text) => text.split("\n").map((line) => line.replace(/#.*/, "").trim()).filter(Boolean);
 
 /** What an older server does not say. */
-const MISSING = { daily: [], figures: { attack: [[], [], []], speed: [[], [], []], wins: [[], [], []] },
+const MISSING = { daily: [], weekly: [], prizes: {}, figures: { attack: [[], [], []], speed: [[], [], []], wins: [[], [], []] },
                   month: new Date().toISOString().slice(0, 7), schools: {}, hall: {} };
 
 /** The first server that answers, and what it says of everyone; null if none does. */
